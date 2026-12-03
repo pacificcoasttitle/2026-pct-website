@@ -3,14 +3,19 @@ import { getPool } from '@/lib/admin-db'
 import { hrStaffSession, personnelRoster } from '@/lib/hr-workspace'
 import { generateMarketingCopy, marketingAiFailureResponse } from '@/lib/marketing-ai-client'
 
+import { submitStaffMessage } from '@/lib/hr-mail-delivery'
+
 const input = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('cancel'), id: z.string().uuid() }),
   z.object({
     action: z.literal('suggest'),
     purpose: z.enum(['Memo', 'Team morale', 'Holiday reminder']),
+    short: z.boolean().optional(),
     brief: z.string().trim().min(1).max(2000),
   }),
   z.object({
     action: z.literal('send'),
+    scheduledAt: z.string().datetime().optional(),
     id: z.string().uuid(),
     subject: z
       .string()
@@ -36,6 +41,15 @@ export async function POST(req: Request) {
       { status: 400 },
     )
   const d = parsed.data
+  if (d.action === 'cancel') {
+    const result = await getPool().query(
+      "UPDATE hr_staff_messages SET state='Cancelled' WHERE id=$1 AND state='Scheduled' RETURNING id",
+      [d.id],
+    )
+    return result.rowCount
+      ? Response.json({ ok: true })
+      : Response.json({ error: 'This message is no longer scheduled.' }, { status: 409 })
+  }
   if (d.action === 'suggest') {
     try {
       const draft = await generateMarketingCopy({
@@ -44,8 +58,9 @@ export async function POST(req: Request) {
         messages: [
           {
             role: 'system',
-            content:
-              'Draft an internal Pacific Coast Title HR email. First line: subject only. Blank line, then plain text body. Use only facts the author supplied. Leave placeholders for missing dates or policy details. Keep it brief and warm.',
+            content: d.short
+              ? 'Write a concise staff text suggestion in plain English. First line: short title. Second line: a copyable text of up to 160 characters. Use only supplied facts.'
+              : 'Draft an internal Pacific Coast Title HR email. First line: subject only. Blank line, then plain text body. Use only facts the author supplied. Leave placeholders for missing dates or policy details. Keep it brief and warm.',
           },
           { role: 'user', content: d.purpose + '\n' + d.brief },
         ],
@@ -71,12 +86,23 @@ export async function POST(req: Request) {
       { status: 409 },
     )
   }
+  if (d.scheduledAt && Date.parse(d.scheduledAt) <= Date.now())
+    return Response.json({ error: 'Choose a future send time.' }, { status: 400 })
   const addresses = [...new Set(d.recipients.map((r) => r.email))]
   const db = getPool()
   const claimed = await db.query(
-    `INSERT INTO hr_staff_messages (id,author_id,subject,body,audience,state)
-    VALUES ($1,$2,$3,$4,$5,'Pending') ON CONFLICT(id) DO NOTHING RETURNING id`,
-    [d.id, session.userId, d.subject, d.body, JSON.stringify(addresses)],
+    `INSERT INTO hr_staff_messages (id,author_id,subject,body,audience,state,scheduled_at,selected_employees)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(id) DO NOTHING RETURNING id`,
+    [
+      d.id,
+      session.userId,
+      d.subject,
+      d.body,
+      JSON.stringify(addresses),
+      d.scheduledAt ? 'Scheduled' : 'Pending',
+      d.scheduledAt || null,
+      JSON.stringify(d.recipients),
+    ],
   )
   if (!claimed.rowCount) {
     const prior = await db.query(
@@ -85,26 +111,6 @@ export async function POST(req: Request) {
     )
     return Response.json({ state: prior.rows[0]?.state || 'Unconfirmed' })
   }
-  let state: string
-  try {
-    const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
-      method: 'POST',
-      signal: AbortSignal.timeout(20000),
-      headers: {
-        Authorization: 'Bearer ' + process.env.SENDGRID_API_KEY.trim(),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: { email: 'hr@pct.com', name: 'Pacific Coast Title HR' },
-        subject: d.subject,
-        personalizations: addresses.map((email) => ({ to: [{ email }] })),
-        content: [{ type: 'text/plain', value: d.body }],
-      }),
-    })
-    state = res.ok ? 'Accepted' : res.status >= 500 ? 'Unconfirmed' : 'Rejected'
-  } catch {
-    state = 'Unconfirmed'
-  }
-  await db.query('UPDATE hr_staff_messages SET state=$2 WHERE id=$1', [d.id, state])
-  return Response.json({ state })
+  if (d.scheduledAt) return Response.json({ state: 'Scheduled' })
+  return Response.json(await submitStaffMessage(d.id, d.subject, d.body, d.recipients))
 }

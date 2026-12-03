@@ -31,12 +31,17 @@ export async function staffMessages() {
       subject: string
       body: string
       state: string
+      addresses: string[]
+      skipped: string[]
+      scheduled: string | null
+      sender: string
       count: number
       date: string
     }>(`
-    SELECT id, subject, body, state, jsonb_array_length(audience) AS count,
-      to_char(created_at AT TIME ZONE 'America/Los_Angeles','YYYY-MM-DD HH24:MI') AS date
-    FROM hr_staff_messages ORDER BY created_at DESC LIMIT 50
+    SELECT m.id, subject, body, state, audience AS addresses, skipped, u.username AS sender,
+      to_char(scheduled_at AT TIME ZONE 'America/Los_Angeles','YYYY-MM-DD HH24:MI') AS scheduled, jsonb_array_length(audience) AS count,
+      to_char(m.created_at AT TIME ZONE 'America/Los_Angeles','YYYY-MM-DD HH24:MI') AS date
+    FROM hr_staff_messages m JOIN vcard_admin_users u ON u.id=m.author_id ORDER BY m.created_at DESC
   `)
   ).rows
 }

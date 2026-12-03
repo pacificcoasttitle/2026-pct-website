@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { personnelRoster, staffMessages } from '@/lib/hr-workspace'
 import './hr-workspace.css'
+import HrMailActivity from './HrMailActivity'
 
 type Props = {
   employees: Awaited<ReturnType<typeof personnelRoster>>
@@ -12,6 +13,8 @@ export default function EmployeeEmail({ employees, history }: Props) {
   const router = useRouter()
   const [purpose, setPurpose] = useState('Memo')
   const [brief, setBrief] = useState('')
+  const [textSuggestion, setTextSuggestion] = useState('')
+  const [scheduled, setScheduled] = useState('')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [filter, setFilter] = useState('')
@@ -32,18 +35,19 @@ export default function EmployeeEmail({ employees, history }: Props) {
   function toggle(id: number) {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
-  async function submit(action: 'suggest' | 'send') {
+  async function submit(action: 'suggest' | 'send', short = false) {
     setBusy(true)
     setMessage('')
     try {
       const payload =
         action === 'suggest'
-          ? { action, purpose, brief }
+          ? { action, purpose, brief, short }
           : {
               action,
               id: review,
               subject,
               body,
+              scheduledAt: scheduled ? new Date(scheduled).toISOString() : undefined,
               recipients: audience.map(({ id, email }) => ({ id, email })),
             }
       const res = await fetch('/api/admin/hr/employee-email', {
@@ -54,19 +58,27 @@ export default function EmployeeEmail({ employees, history }: Props) {
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || 'Request failed.')
       if (action === 'suggest') {
-        setSubject(result.subject)
-        setBody(result.body)
+        if (short) setTextSuggestion(result.body)
+        else {
+          setSubject(result.subject)
+          setBody(result.body)
+        }
       } else {
         const accepted = result.state === 'Accepted'
         setMessage(
-          accepted
-            ? 'Email accepted for delivery to ' + count + ' addresses.'
-            : 'Delivery status: ' + result.state + '. Check delivery history before trying again.',
+          result.state === 'Scheduled'
+            ? 'Email scheduled for ' + new Date(scheduled).toLocaleString() + '.'
+            : accepted
+              ? 'Email accepted for delivery to ' + (result.count ?? count) + ' addresses.'
+              : 'Delivery status: ' +
+                result.state +
+                '. Check delivery history before trying again.',
         )
-        if (accepted) {
+        if (accepted || result.state === 'Scheduled') {
           setSubject('')
           setBody('')
           setSelected([])
+          setScheduled('')
         }
         setReview('')
         router.refresh()
@@ -92,6 +104,46 @@ export default function EmployeeEmail({ employees, history }: Props) {
             <h2>{archived.subject}</h2>
             <p className="copy">{archived.body}</p>
           </article>
+          <p>
+            Prepared by {archived.sender} · {archived.state}
+            {archived.scheduled && ' · Scheduled for ' + archived.scheduled + ' PT'}
+          </p>
+          <details>
+            <summary>Recipients ({archived.addresses.length})</summary>
+            {archived.addresses.map((address) => (
+              <p key={address}>{address}</p>
+            ))}
+          </details>
+          {!!archived.skipped.length && (
+            <p>Skipped after roster changes: {archived.skipped.join(', ')}</p>
+          )}
+          {archived.state === 'Scheduled' && (
+            <button
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  const res = await fetch('/api/admin/hr/employee-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'cancel', id: archived.id }),
+                  })
+                  setMessage(
+                    res.ok
+                      ? 'Scheduled send cancelled.'
+                      : 'Could not cancel. Check its current status.',
+                  )
+                  router.refresh()
+                } catch {
+                  setMessage('Could not confirm cancellation. Refresh to check its status.')
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              Cancel scheduled send
+            </button>
+          )}
           <div className="controls">
             <button onClick={() => setHistoryId('')}>Back to composer</button>
             <button onClick={() => window.print()}>Print memo</button>
@@ -119,7 +171,13 @@ export default function EmployeeEmail({ employees, history }: Props) {
             </button>
             <button onClick={() => window.print()}>Print memo</button>
             <button disabled={busy} className="primary" onClick={() => submit('send')}>
-              Send to {count} addresses
+              {scheduled
+                ? 'Schedule for ' +
+                  new Date(scheduled).toLocaleString() +
+                  ' · ' +
+                  count +
+                  ' addresses'
+                : 'Send to ' + count + ' addresses'}
             </button>
           </div>
         </section>
@@ -148,7 +206,19 @@ export default function EmployeeEmail({ employees, history }: Props) {
               <button disabled={busy || !brief.trim()} onClick={() => submit('suggest')}>
                 {subject || body ? 'Replace draft with AI suggestion' : 'Suggest a draft'}
               </button>
+              <button disabled={busy || !brief.trim()} onClick={() => submit('suggest', true)}>
+                Suggest short text
+              </button>
             </div>
+            {textSuggestion && (
+              <label>
+                Short text to copy
+                <textarea
+                  value={textSuggestion}
+                  onChange={(e) => setTextSuggestion(e.target.value)}
+                />
+              </label>
+            )}
           </section>
           <section className="stack">
             <h2>Message</h2>
@@ -208,9 +278,23 @@ export default function EmployeeEmail({ employees, history }: Props) {
               ))}
             </div>
             <div>
+              <label>
+                Send time (your local time, optional)
+                <input
+                  type="datetime-local"
+                  value={scheduled}
+                  onChange={(e) => setScheduled(e.target.value)}
+                />
+              </label>
               <button
                 className="primary"
-                disabled={busy || !subject.trim() || !body.trim() || !count}
+                disabled={
+                  busy ||
+                  !subject.trim() ||
+                  !body.trim() ||
+                  !count ||
+                  (!!scheduled && new Date(scheduled).getTime() <= Date.now())
+                }
                 onClick={() => {
                   setReview(crypto.randomUUID())
                   setMessage('')
@@ -230,13 +314,14 @@ export default function EmployeeEmail({ employees, history }: Props) {
               <button disabled={busy} onClick={() => setHistoryId(h.id)}>
                 {h.subject}
               </button>{' '}
-              · {h.date} PT · {h.count} addresses · {h.state}
+              · {h.scheduled || h.date} PT · {h.count} addresses · {h.state}
             </p>
           ))
         ) : (
           <p>No employee emails yet.</p>
         )}
       </section>
+      <HrMailActivity />
     </div>
   )
 }

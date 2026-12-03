@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/hr-employee-email",
+      "schedule": "* * * * *"
+    },
+    {
       "path": "/api/cron/marketing-recap",
       "schedule": "0 16 * * 1"
     }
