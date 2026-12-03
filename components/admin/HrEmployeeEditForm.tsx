@@ -91,7 +91,8 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(employee.photo_url)
 
-  const [form, setForm] = useState({
+  const [editing, setEditing] = useState(false)
+  const savedFields = {
     first_name:      employee.first_name,
     last_name:       employee.last_name,
     full_legal_name: employee.full_legal_name ?? '',
@@ -103,7 +104,8 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
     office_phone:    employee.office_phone ?? '',
     birthday:        toDateInput(employee.birthday),
     start_date:      toDateInput(employee.start_date),
-  })
+  }
+  const [form, setForm] = useState(savedFields)
 
   const anniversary = deriveAnniversary(form.start_date || null)
 
@@ -136,6 +138,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
+    if (!editing || saving) return
     if (!form.first_name.trim() || !form.last_name.trim()) {
       setError('First name and last name are required.')
       return
@@ -154,7 +157,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
       return
     }
     setSaving(true)
-    await patch(form, 'Saved.')
+    if (await patch(form, 'Saved.')) setEditing(false)
     setSaving(false)
   }
 
@@ -237,141 +240,160 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
         onSubmit={handleSave}
         className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5"
       >
-        {/* Headshot */}
-        <div className="flex items-center gap-4 pb-1">
-          <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center flex-shrink-0">
-            {photoUrl && photoUrl !== failedPhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img onError={() => setFailedPhoto(photoUrl)} src={photoUrl} alt="Headshot" className="w-full h-full object-cover" />
-            ) : (
-              <span className="text-xl font-semibold text-[#03374f]">{employee.first_name[0]}{employee.last_name[0]}</span>
-            )}
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="hr-headshot" className={LABEL}>Headshot</label>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                disabled={uploading}
-                className="h-9 px-3.5 inline-flex items-center gap-2 rounded-xl border border-gray-200 text-sm font-medium text-[#03374f] hover:border-[#03374f]/40 hover:bg-[#03374f]/[0.03] transition-colors disabled:opacity-50"
-              >
-                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                {uploading ? 'Uploading…' : photoUrl ? 'Replace' : 'Upload'}
-              </button>
-              {photoUrl && (
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-semibold text-[#03374f]">Employee details</h2>
+          {editing ? (
+            <button type="button" disabled={saving || uploading || toggling} onClick={() => {
+              setForm(savedFields)
+              setError(null)
+              setOk(null)
+              setEditing(false)
+            }} className="text-sm font-semibold text-gray-600">Cancel</button>
+          ) : (
+            <button type="button" onClick={() => {
+              setForm(savedFields)
+              setOk(null)
+              setEditing(true)
+            }} className="rounded-xl border px-4 py-2 text-sm font-semibold text-[#03374f]">Edit</button>
+          )}
+        </div>
+        <fieldset disabled={!editing || saving} className="min-w-0 space-y-5">
+          {/* Headshot */}
+          <div className="flex items-center gap-4 pb-1">
+            <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center flex-shrink-0">
+              {photoUrl && photoUrl !== failedPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img onError={() => setFailedPhoto(photoUrl)} src={photoUrl} alt="Headshot" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-xl font-semibold text-[#03374f]">{employee.first_name[0]}{employee.last_name[0]}</span>
+              )}
+            </div>
+            <div hidden={!editing} className="space-y-2">
+              <label htmlFor="hr-headshot" className={LABEL}>Headshot</label>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handlePhotoClear}
+                  onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="h-9 px-3 inline-flex items-center rounded-xl border border-gray-200 text-sm font-medium text-gray-500 hover:border-red-200 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                  className="h-9 px-3.5 inline-flex items-center gap-2 rounded-xl border border-gray-200 text-sm font-medium text-[#03374f] hover:border-[#03374f]/40 hover:bg-[#03374f]/[0.03] transition-colors disabled:opacity-50"
                 >
-                  Remove
+                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  {uploading ? 'Uploading…' : photoUrl ? 'Replace' : 'Upload'}
                 </button>
-              )}
-              <input
-                id="hr-headshot" ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handlePhotoUpload}
+                {photoUrl && (
+                  <button
+                    type="button"
+                    onClick={handlePhotoClear}
+                    disabled={uploading}
+                    className="h-9 px-3 inline-flex items-center rounded-xl border border-gray-200 text-sm font-medium text-gray-500 hover:border-red-200 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                )}
+                <input
+                  id="hr-headshot" ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
+                />
+              </div>
+              <p className="text-[11px] text-gray-400">JPG/PNG, up to 10 MB. Syncs to linked marketing/signature.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="hr-first-name" className={LABEL}>First name *</label>
+              <input id="hr-first-name" className={INPUT} value={form.first_name} onChange={(e) => set('first_name', e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="hr-last-name" className={LABEL}>Last name *</label>
+              <input id="hr-last-name" className={INPUT} value={form.last_name} onChange={(e) => set('last_name', e.target.value)} />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="hr-full-legal-name" className={LABEL}>Full legal name</label>
+            <input id="hr-full-legal-name" className={INPUT} value={form.full_legal_name} onChange={(e) => set('full_legal_name', e.target.value)} />
+          </div>
+
+          <div>
+            <label htmlFor="hr-email" className={LABEL}>Email *</label>
+            <input id="hr-email" type="email" className={INPUT} value={form.email} onChange={(e) => set('email', e.target.value)} />
+          </div>
+
+          <div>
+            <label htmlFor="hr-title" className={LABEL}>Title</label>
+            <input id="hr-title" className={INPUT} value={form.title} onChange={(e) => set('title', e.target.value)} />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="hr-department" className={LABEL}>Department</label>
+              <input id="hr-department"
+                className={INPUT}
+                list="hr-edit-departments"
+                value={form.department}
+                onChange={(e) => set('department', e.target.value)}
+              />
+              <datalist id="hr-edit-departments">
+                {departments.map((d) => <option key={d} value={d} />)}
+              </datalist>
+            </div>
+            <div>
+              <label htmlFor="hr-office" className={LABEL}>Office</label>
+              <input id="hr-office"
+                className={INPUT}
+                list="hr-edit-offices"
+                value={form.office}
+                onChange={(e) => set('office', e.target.value)}
+              />
+              <datalist id="hr-edit-offices">
+                {offices.map((o) => <option key={o} value={o} />)}
+              </datalist>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="hr-mobile" className={LABEL}>Mobile</label>
+              <PhoneInput id="hr-mobile" className={INPUT} value={form.mobile} onChange={(v) => set('mobile', v)} />
+            </div>
+            <div>
+              <label htmlFor="hr-office-phone" className={LABEL}>Office phone</label>
+              <PhoneInput id="hr-office-phone" className={INPUT} value={form.office_phone} onChange={(v) => set('office_phone', v)} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="hr-birthday" className={LABEL}>Birthday</label>
+              <input id="hr-birthday"
+                type="date"
+                className={INPUT}
+                value={form.birthday}
+                onChange={(e) => set('birthday', e.target.value)}
               />
             </div>
-            <p className="text-[11px] text-gray-400">JPG/PNG, up to 10 MB. Syncs to linked marketing/signature.</p>
+            <div>
+              <label htmlFor="hr-start-date" className={LABEL}>Start date</label>
+              <input id="hr-start-date"
+                type="date"
+                className={INPUT}
+                value={form.start_date}
+                onChange={(e) => set('start_date', e.target.value)}
+              />
+              <p className="mt-1.5 text-[11px] text-gray-400">
+                {anniversary
+                  ? `${anniversary.years} ${anniversary.years === 1 ? 'year' : 'years'} of service · next anniversary ${anniversary.next}`
+                  : 'Work anniversary appears once a start date is set.'}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="hr-first-name" className={LABEL}>First name *</label>
-            <input id="hr-first-name" className={INPUT} value={form.first_name} onChange={(e) => set('first_name', e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="hr-last-name" className={LABEL}>Last name *</label>
-            <input id="hr-last-name" className={INPUT} value={form.last_name} onChange={(e) => set('last_name', e.target.value)} />
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="hr-full-legal-name" className={LABEL}>Full legal name</label>
-          <input id="hr-full-legal-name" className={INPUT} value={form.full_legal_name} onChange={(e) => set('full_legal_name', e.target.value)} />
-        </div>
-
-        <div>
-          <label htmlFor="hr-email" className={LABEL}>Email *</label>
-          <input id="hr-email" type="email" className={INPUT} value={form.email} onChange={(e) => set('email', e.target.value)} />
-        </div>
-
-        <div>
-          <label htmlFor="hr-title" className={LABEL}>Title</label>
-          <input id="hr-title" className={INPUT} value={form.title} onChange={(e) => set('title', e.target.value)} />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="hr-department" className={LABEL}>Department</label>
-            <input id="hr-department"
-              className={INPUT}
-              list="hr-edit-departments"
-              value={form.department}
-              onChange={(e) => set('department', e.target.value)}
-            />
-            <datalist id="hr-edit-departments">
-              {departments.map((d) => <option key={d} value={d} />)}
-            </datalist>
-          </div>
-          <div>
-            <label htmlFor="hr-office" className={LABEL}>Office</label>
-            <input id="hr-office"
-              className={INPUT}
-              list="hr-edit-offices"
-              value={form.office}
-              onChange={(e) => set('office', e.target.value)}
-            />
-            <datalist id="hr-edit-offices">
-              {offices.map((o) => <option key={o} value={o} />)}
-            </datalist>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="hr-mobile" className={LABEL}>Mobile</label>
-            <PhoneInput id="hr-mobile" className={INPUT} value={form.mobile} onChange={(v) => set('mobile', v)} />
-          </div>
-          <div>
-            <label htmlFor="hr-office-phone" className={LABEL}>Office phone</label>
-            <PhoneInput id="hr-office-phone" className={INPUT} value={form.office_phone} onChange={(v) => set('office_phone', v)} />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="hr-birthday" className={LABEL}>Birthday</label>
-            <input id="hr-birthday"
-              type="date"
-              className={INPUT}
-              value={form.birthday}
-              onChange={(e) => set('birthday', e.target.value)}
-            />
-          </div>
-          <div>
-            <label htmlFor="hr-start-date" className={LABEL}>Start date</label>
-            <input id="hr-start-date"
-              type="date"
-              className={INPUT}
-              value={form.start_date}
-              onChange={(e) => set('start_date', e.target.value)}
-            />
-            <p className="mt-1.5 text-[11px] text-gray-400">
-              {anniversary
-                ? `${anniversary.years} ${anniversary.years === 1 ? 'year' : 'years'} of service · next anniversary ${anniversary.next}`
-                : 'Work anniversary appears once a start date is set.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="sticky bottom-0 z-10 flex items-center justify-between bg-white py-3 border-t border-gray-200">
+        </fieldset>
+        {editing && <div className="sticky bottom-0 z-10 flex items-center justify-between bg-white py-3 border-t border-gray-200">
           <button
             type="submit"
             disabled={saving}
@@ -400,7 +422,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
             )}
             {employee.active ? 'Deactivate' : 'Reactivate'}
           </button>
-        </div>
+        </div>}
       </form>
     </div>
   )

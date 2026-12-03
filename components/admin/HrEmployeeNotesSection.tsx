@@ -64,6 +64,7 @@ export default function HrEmployeeNotesSection({
   const [body, setBody] = useState('')
   const [category, setCategory] = useState('')
   const [occurredOn, setOccurredOn] = useState('')
+  const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -111,6 +112,7 @@ export default function HrEmployeeNotesSection({
         setFormError(data?.error || 'Could not save the note.')
         return
       }
+      setAdding(false)
       setBody('')
       setCategory('')
       setOccurredOn('')
@@ -131,7 +133,10 @@ export default function HrEmployeeNotesSection({
         </span>
       </div>
 
-      {canWrite && (
+      {canWrite && !adding && (
+        <button type="button" onClick={() => setAdding(true)} className="mt-3 text-sm font-semibold text-[#03374f]">Add accomplishment</button>
+      )}
+      {canWrite && adding && (
         <form onSubmit={submit} className="mt-4 space-y-3 rounded-xl border border-gray-100 bg-gray-50/60 p-4">
           <div>
             <label htmlFor="note-body" className="block text-xs font-medium text-gray-600">
@@ -176,7 +181,14 @@ export default function HrEmployeeNotesSection({
             </div>
           </div>
           {formError && <p className="text-sm text-red-600">{formError}</p>}
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-3">
+            <button type="button" disabled={saving} onClick={() => {
+              setAdding(false)
+              setBody('')
+              setCategory('')
+              setOccurredOn('')
+              setFormError(null)
+            }}>Cancel</button>
             <button
               type="submit"
               disabled={saving}
