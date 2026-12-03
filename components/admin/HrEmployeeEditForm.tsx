@@ -114,19 +114,24 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
   async function patch(payload: Record<string, unknown>, okMsg: string) {
     setError(null)
     setOk(null)
-    const res = await fetch(`/api/admin/hr/employees/${employee.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      setError(data?.error || 'Update failed.')
+    try {
+      const res = await fetch(`/api/admin/hr/employees/${employee.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data?.error || 'Update failed.')
+        return false
+      }
+      setOk(okMsg)
+      router.refresh()
+      return true
+    } catch {
+      setError('Connection interrupted. Check the employee record before retrying.')
       return false
     }
-    setOk(okMsg)
-    router.refresh()
-    return true
   }
 
   async function handleSave(e: React.FormEvent) {

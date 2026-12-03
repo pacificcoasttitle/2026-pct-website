@@ -117,7 +117,7 @@ export default function HrRosterClient({
   )
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase()
+    const q = query.trim().toLowerCase()
     return employees.filter((e) => {
       if (flaggedOnly && !e.needs_dedup_review) return false
       if (showActive === 'active'   && !e.active) return false
@@ -125,7 +125,9 @@ export default function HrRosterClient({
       if (deptFilter !== 'all' && e.department !== deptFilter) return false
       if (q && !e.name.toLowerCase().includes(q) &&
                !e.email.toLowerCase().includes(q) &&
-               !e.title?.toLowerCase().includes(q)) return false
+               !e.title?.toLowerCase().includes(q) &&
+               !e.office?.toLowerCase().includes(q) &&
+               !e.department?.toLowerCase().includes(q)) return false
       return true
     })
   }, [employees, query, deptFilter, showActive, flaggedOnly])
@@ -143,6 +145,7 @@ export default function HrRosterClient({
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <Link
+            aria-label="Dashboard"
             href="/admin/team/hr/dashboard"
             className="h-10 px-4 inline-flex items-center gap-2 rounded-xl bg-white border border-gray-200 text-[#03374f] text-sm font-semibold hover:border-[#f26b2b]/40 hover:text-[#f26b2b] transition-colors"
           >
@@ -210,13 +213,15 @@ export default function HrRosterClient({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, email, title…"
+            aria-label="Search employees"
+            placeholder="Name, email, title, office or department…"
             className="w-full h-9 pl-9 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03374f]/15 focus:border-[#03374f]/40"
           />
         </div>
 
         {/* Department */}
         <select
+          aria-label="Department"
           value={deptFilter}
           onChange={(e) => setDeptFilter(e.target.value)}
           className="h-9 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#03374f]/15"
@@ -230,6 +235,7 @@ export default function HrRosterClient({
           {(['all', 'active', 'inactive'] as const).map((s) => (
             <button
               key={s}
+              aria-pressed={showActive === s}
               type="button"
               onClick={() => setShowActive(s)}
               className={`px-3 h-9 text-xs font-medium capitalize transition-all ${
@@ -247,6 +253,7 @@ export default function HrRosterClient({
         {flaggedCount > 0 && (
           <button
             type="button"
+            aria-pressed={flaggedOnly}
             onClick={() => setFlaggedOnly((v) => !v)}
             className={`px-3 h-9 inline-flex items-center gap-1.5 rounded-xl border text-xs font-medium transition-all ${
               flaggedOnly

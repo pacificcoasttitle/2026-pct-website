@@ -246,6 +246,7 @@ export default function HrOnboardingClient({
 
   // Step 2: validate the personal email, then create + send.
   function handleConfirmSend() {
+    if (busy) return
     const email = personalEmail.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError('Enter a valid personal email address.')
@@ -314,7 +315,7 @@ export default function HrOnboardingClient({
         </Link>
       </div>
 
-      {error && (
+      {error && !modalOpen && (
         <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>{error}</span>
@@ -429,7 +430,7 @@ export default function HrOnboardingClient({
 
       {/* Personal-email modal (at send). The invite goes to THIS address. */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="invite-title" onKeyDown={(e) => { if (e.key === 'Escape' && !busy) setModalOpen(false) }}>
           <div className="absolute inset-0 bg-black/40" onClick={() => !busy && setModalOpen(false)} />
           <div className="relative w-full max-w-md bg-white rounded-2xl border border-gray-100 shadow-xl p-6 space-y-4">
             <div className="flex items-start gap-2.5">
@@ -437,7 +438,7 @@ export default function HrOnboardingClient({
                 <Mail className="w-4.5 h-4.5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#03374f]">Send onboarding invite</h3>
+                <h3 id="invite-title" className="text-base font-bold text-[#03374f]">Send onboarding invite</h3>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {selectedEmployee?.name ? `For ${selectedEmployee.name}. ` : ''}
                   Their PCT email isn&apos;t live yet (IT provisions it during onboarding),
@@ -447,9 +448,11 @@ export default function HrOnboardingClient({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Personal email *</label>
+              <label htmlFor="invite-recipient" className="block text-xs font-semibold text-gray-500 mb-1.5">Personal email *</label>
               <input
                 type="email"
+                id="invite-recipient"
+                disabled={busy}
                 autoFocus
                 className={INPUT}
                 value={personalEmail}
@@ -462,6 +465,7 @@ export default function HrOnboardingClient({
               </p>
             </div>
 
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"

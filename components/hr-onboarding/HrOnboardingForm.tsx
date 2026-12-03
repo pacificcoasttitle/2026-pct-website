@@ -1,30 +1,5 @@
 "use client"
 
-/**
- * HR onboarding wizard — V0 visual design wired to the EXISTING logic.
- *
- * ⚠️ The VISUAL layer is the V0 design (polished enterprise look, V0's
- * navy/orange/green palette). The LOGIC is unchanged from the prior
- * inline-styled form: the same state, set(), save(action), uploadDoc(),
- * handleSubmit(), and the `initial` prefill prop. V0's own dummy logic
- * (fake timers, simulated upload, stricter validation, demo harness) is
- * NOT used.
- *
- * Theme: the wizard is wrapped in `.pct-wizard`, which scopes V0's palette
- * locally (see globals.css) and forces light mode — app-global tokens are
- * untouched.
- *
- * ⚠️ PRESERVED CONTRACTS:
- *   - Reads/writes the existing snake_case HrOnboardingFormData via set().
- *   - save() PATCHes the whole form to the profile route; the server
- *     ALLOWLIST is the source of truth (we never gate keys client-side
- *     beyond the existing minimal first+last check at submit).
- *   - uploadDoc() POSTs to /upload with the existing doc keys
- *     (id/tax_form/direct_deposit); only the server-returned file_name is
- *     stored client-side — never a URL/R2 key.
- *   - "Save for later" still persists partial data (no V0 required gate).
- */
-
 import { useRef, useState } from 'react'
 import {
   ArrowLeft, Loader2, AlertTriangle, Check, ShieldCheck, Lock,
@@ -99,14 +74,14 @@ function FieldShell({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-foreground">
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium text-foreground">
         {label}
         {required && <span className="ml-0.5 text-accent">*</span>}
-      </label>
+      </span>
       {children}
-      {helper && <p className="text-xs text-muted-foreground">{helper}</p>}
-    </div>
+      {helper && <span className="text-xs text-muted-foreground">{helper}</span>}
+    </label>
   )
 }
 
@@ -116,12 +91,14 @@ export default function HrOnboardingForm({
   mode = 'new',
   onboardingType = 'sales_rep',
   proposedPctEmail = '',
+  initialDocs = {},
 }: {
   token: string
   initial: HrOnboardingFormData
   mode?: 'new' | 'existing'
   onboardingType?: 'sales_rep' | 'employee'
   proposedPctEmail?: string
+  initialDocs?: Record<string, string>
 }) {
   const isSalesRep = onboardingType === 'sales_rep'
   const [step, setStep] = useState(0)
@@ -132,7 +109,7 @@ export default function HrOnboardingForm({
   const [error, setError] = useState<string | null>(null)
   const [savedNote, setSavedNote] = useState<string | null>(null)
   // Uploaded doc display state (file name only — never a URL/key).
-  const [docs, setDocs] = useState<Record<string, string>>({})
+  const [docs, setDocs] = useState<Record<string, string>>(initialDocs)
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
@@ -162,6 +139,8 @@ export default function HrOnboardingForm({
       }
       // Show only the safe display name returned by the server.
       setDocs((d) => ({ ...d, [docType]: data?.document?.file_name || file.name }))
+    } catch {
+      setError('Upload interrupted. Please choose the file again.')
     } finally {
       setUploadingDoc(null)
     }
@@ -169,17 +148,22 @@ export default function HrOnboardingForm({
 
   async function save(action: 'save' | 'submit'): Promise<boolean> {
     setError(null)
-    const res = await fetch(`/api/hr-onboarding/${token}/profile`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, action }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      setError(data?.error || 'Something went wrong. Please try again.')
+    try {
+      const res = await fetch(`/api/hr-onboarding/${token}/profile`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, action }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data?.error || 'Something went wrong. Please try again.')
+        return false
+      }
+      return true
+    } catch {
+      setError('Connection interrupted. Your entries are still here. Please try again.')
       return false
     }
-    return true
   }
 
   async function handleNext() {
@@ -213,8 +197,6 @@ export default function HrOnboardingForm({
   }
 
   async function handleSubmit() {
-    // Minimal validation (existing): first + last only. The server
-    // allowlist is the source of truth; "save for later" stays permissive.
     if (!form.first_name.trim() || !form.last_name.trim()) {
       setError('Please provide your first and last name.')
       setStep(0)
@@ -224,9 +206,15 @@ export default function HrOnboardingForm({
     // Phones are US 10-digit. Mobile is required; emergency phone optional
     // (empty is valid). Block submit on non-conforming input rather than
     // silently truncating.
+    if (!form.personal_email.trim() || !form.mobile.trim()) {
+      setError('Please enter your personal email and mobile phone number.')
+      setStep(1)
+      focusCard()
+      return
+    }
     if (!isValidUsPhone(form.mobile) || !isValidUsPhone(form.emergency_contact_phone)) {
       setError('Phone numbers must be US 10-digit (e.g. (555) 123-4567).')
-      setStep(0)
+      setStep(!isValidUsPhone(form.mobile) ? 1 : 2)
       focusCard()
       return
     }
@@ -350,7 +338,7 @@ export default function HrOnboardingForm({
         <div className="flex flex-col gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div className="flex items-center gap-1">
             {step > 0 ? (
-              <button type="button" onClick={handleBack} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+              <button type="button" onClick={handleBack} disabled={saving || submitting || !!uploadingDoc} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 Back
               </button>
@@ -363,18 +351,18 @@ export default function HrOnboardingForm({
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handleSaveDraft} disabled={saving || submitting} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60">
+            <button type="button" onClick={handleSaveDraft} disabled={saving || submitting || !!uploadingDoc} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60">
               {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
               {saving ? 'Saving…' : 'Save for later'}
             </button>
 
             {isLast ? (
-              <button type="button" onClick={handleSubmit} disabled={saving || submitting} className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-70">
+              <button type="button" onClick={handleSubmit} disabled={saving || submitting || !!uploadingDoc} className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-70">
                 {submitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 {submitting ? 'Submitting…' : 'Submit'}
               </button>
             ) : (
-              <button type="button" onClick={handleNext} disabled={saving || submitting} className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-70">
+              <button type="button" onClick={handleNext} disabled={saving || submitting || !!uploadingDoc} className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-70">
                 {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 {saving ? 'Saving…' : 'Continue'}
               </button>
@@ -589,7 +577,7 @@ function DocumentsStep({
             Your documents are encrypted and only visible to HR.
           </p>
           <p className="text-center text-xs text-muted-foreground">
-            You can submit even if you upload some documents later — HR will follow up if anything is missing.
+            You can submit without these files. HR will follow up if anything is missing.
           </p>
         </>
       )}

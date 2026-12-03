@@ -22,6 +22,7 @@ import {
   resolveHrOnboardingByToken,
   markHrOnboardingInProgress,
   getHrEmployeeById,
+  getHrOnboardingDocuments,
 } from '@/lib/admin-db'
 import HrOnboardingForm from '@/components/hr-onboarding/HrOnboardingForm'
 
@@ -194,26 +195,22 @@ export default async function HrOnboardingTokenPage({
   // Payload (saved draft) OVERLAYS the HR seed → a previously saved value
   // always wins over the HR seed; HR seed only fills gaps.
   const val = (k: string) => {
-    const fromPayload = payload[k]
-    const p = fromPayload == null ? '' : String(fromPayload)
-    if (p.trim() !== '') return p
-    return hrSeed[k] ?? ''
+    const saved = payload[k]
+    if (typeof saved === 'string') return saved
+    return hrSeed[k] ?? (k === 'personal_email' ? record.invited_email?.trim() : '') ?? ''
   }
-  // #1: personal_email defaults to the invite recipient (invited_email —
-  // most likely their personal address), but ONLY when the user hasn't
-  // already entered/saved one (payload wins; don't clobber). Editable
-  // default, not locked.
-  const personalEmailInitial = (() => {
-    const saved = val('personal_email')
-    if (saved.trim() !== '') return saved
-    return (record.invited_email ?? '').trim()
-  })()
+  const initialDocs: Record<string, string> = {}
+  for (const doc of await getHrOnboardingDocuments(record.id)) {
+    if (doc.file_name && (doc.doc_type === 'headshot' || doc.doc_type === 'client_list')) {
+      initialDocs[doc.doc_type] ??= doc.file_name
+    }
+  }
   const initial = {
     first_name:                     val('first_name'),
     last_name:                      val('last_name'),
     full_legal_name:                val('full_legal_name'),
     preferred_name:                 val('preferred_name'),
-    personal_email:                 personalEmailInitial,
+    personal_email:                 val('personal_email'),
     mobile:                         val('mobile'),
     birthday:                       val('birthday'),
     start_date:                     val('start_date'),
@@ -257,7 +254,7 @@ export default async function HrOnboardingTokenPage({
         </p>
       </div>
 
-      <HrOnboardingForm token={token} initial={initial} mode={isExisting ? 'existing' : 'new'} onboardingType={onboardingType} proposedPctEmail={proposedPctEmail} />
+      <HrOnboardingForm token={token} initial={initial} initialDocs={initialDocs} mode={isExisting ? 'existing' : 'new'} onboardingType={onboardingType} proposedPctEmail={proposedPctEmail} />
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
         Questions? Contact Pacific Coast Title HR at{' '}

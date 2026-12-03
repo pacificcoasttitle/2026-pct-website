@@ -124,7 +124,12 @@ export default function HrAccomplishmentsDigestClient({
           <select
             id="quarter-select"
             value={selectedKey}
-            onChange={(e) => setSelectedKey(e.target.value)}
+            disabled={loading}
+            onChange={(e) => {
+              setSelectedKey(e.target.value)
+              setDigest(null)
+              setError(null)
+            }}
             className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#f26b2b] focus:ring-2 focus:ring-[#f26b2b]/20"
           >
             {quarters.map((q) => (

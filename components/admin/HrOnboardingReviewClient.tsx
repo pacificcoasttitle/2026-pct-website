@@ -211,6 +211,8 @@ export default function HrOnboardingReviewClient(props: Props) {
       setStatus('finalized')
       setNote('Onboarding finalized — the employee record has been committed.')
       router.refresh()
+    } catch {
+      setError('Connection interrupted. Refresh the page to check the current status before retrying.')
     } finally { setBusy(null) }
   }
 
@@ -225,6 +227,8 @@ export default function HrOnboardingReviewClient(props: Props) {
       setStatus('cancelled')
       setNote('Onboarding cancelled — the invite link no longer works.')
       router.refresh()
+    } catch {
+      setError('Connection interrupted. Refresh the page to check the current status before retrying.')
     } finally { setBusy(null) }
   }
 
@@ -238,6 +242,8 @@ export default function HrOnboardingReviewClient(props: Props) {
       setStatus('in_progress')
       setNote('Sent back to the employee (status: in progress). Their existing onboarding link still works so they can edit and re-submit — or use “Resend” on the onboarding list to issue a fresh link (which invalidates the old one).')
       router.refresh()
+    } catch {
+      setError('Connection interrupted. Refresh the page to check the current status before retrying.')
     } finally { setBusy(null) }
   }
 
@@ -264,6 +270,8 @@ export default function HrOnboardingReviewClient(props: Props) {
       const skipped = Array.isArray(data.skipped) ? data.skipped.length : 0
       setNote(`Department kickoff complete — sent ${sent}, skipped ${skipped}, failed ${failed}. Re-sends replace department links and the previous links stop working.`)
       router.refresh()
+    } catch {
+      setError('Connection interrupted. Refresh the page to check the current status before retrying.')
     } finally { setBusy(null) }
   }
 
