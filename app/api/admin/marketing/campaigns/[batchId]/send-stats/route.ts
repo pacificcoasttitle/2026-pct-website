@@ -135,6 +135,7 @@ export async function POST(
   // and never abort the batch. Reports are TRUSTED over local status.
   let skipped_no_campaign_id = 0
   let skipped_no_report      = 0
+  let skipped_inactive       = 0
   let skipped_no_email       = 0
 
   const targets: SendTarget[] = []
@@ -167,6 +168,10 @@ export async function POST(
       continue
     }
     const employee = await getEmployeeAdminBySlug(c.rep_slug)
+    if (employee && !employee.active) {
+      skipped_inactive++
+      continue
+    }
     const email    = (employee?.email || '').trim()
     if (!email) {
       skipped_no_email++
@@ -195,7 +200,7 @@ export async function POST(
     targets.push({ email, context })
   }
 
-  const skipped = skipped_no_campaign_id + skipped_no_report + skipped_no_email
+  const skipped = skipped_no_campaign_id + skipped_no_report + skipped_inactive + skipped_no_email
 
   if (targets.length === 0) {
     return NextResponse.json(
@@ -206,6 +211,7 @@ export async function POST(
         skipped,
         skipped_no_campaign_id,
         skipped_no_report,
+        skipped_inactive,
         skipped_no_email,
         failures: [],
       },
@@ -261,7 +267,7 @@ export async function POST(
   console.log(
     `[send-stats] batch=${batchId} sent=${sent} failed=${failed} ` +
       `skipped=${skipped} (no_campaign_id=${skipped_no_campaign_id} ` +
-      `no_report=${skipped_no_report} no_email=${skipped_no_email})`,
+      `no_report=${skipped_no_report} inactive=${skipped_inactive} no_email=${skipped_no_email})`,
   )
 
   return NextResponse.json(
@@ -272,6 +278,7 @@ export async function POST(
       skipped,
       skipped_no_campaign_id,
       skipped_no_report,
+      skipped_inactive,
       skipped_no_email,
       failures,
     },
