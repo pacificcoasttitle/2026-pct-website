@@ -542,7 +542,7 @@ export default function HrOnboardingClient({
 
                 {isExpired(o) && (
                   <span
-                    title="The invite link's 14-day window has passed — resend to issue a fresh link."
+                    title="This invite link has expired. Resend the invite to issue a fresh link."
                     className="text-[10px] px-2 py-0.5 rounded-full font-medium border border-red-100 bg-red-50 text-red-400 inline-flex items-center gap-1 flex-shrink-0"
                   >
                     <Clock className="w-3 h-3" />

@@ -166,9 +166,11 @@ export default async function HrOnboardingTokenPage({
   // DISTINCT from personal_email (below) and never seeded as an editable
   // value.
   let proposedPctEmail = ''
+  let isExisting = false
   if (record.hr_employee_id != null) {
     const emp = await getHrEmployeeById(record.hr_employee_id)
     if (emp) {
+      isExisting = emp.is_new_hire === false
       proposedPctEmail = (emp.email ?? '').trim()
       const seed = (v: string | null | undefined) => (v == null ? '' : String(v).trim())
       // DATE columns may arrive as a Date object OR an ISO string depending
@@ -234,7 +236,6 @@ export default async function HrOnboardingTokenPage({
 
   // Heading greeting uses the resolved first name (draft or HR seed).
   const firstName = initial.first_name.trim()
-  const isExisting = record.hr_employee_id != null
 
   return (
     <PageShell>
