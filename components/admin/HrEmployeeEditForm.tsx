@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Upload,
 } from 'lucide-react'
+import HrEmployeeStatusDialog from './HrEmployeeStatusDialog'
 import PhoneInput, { isValidUsPhone } from '@/components/ui/PhoneInput'
 
 interface CoreFields {
@@ -80,6 +81,7 @@ const LABEL = "block text-xs font-semibold text-gray-500 mb-1.5"
 export default function HrEmployeeEditForm({ employee, departments, offices }: Props) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
+  const [confirmStatus, setConfirmStatus] = useState(false)
   const [toggling, setToggling] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error,  setError]  = useState<string | null>(null)
@@ -163,12 +165,6 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
 
   async function handleToggleActive() {
     const next = !employee.active
-    if (next === false) {
-      const okConfirm = window.confirm(
-        `Deactivate ${employee.first_name} ${employee.last_name}? They'll be marked inactive.`,
-      )
-      if (!okConfirm) return
-    }
     setToggling(true)
     await patch({ active: next }, next ? 'Reactivated.' : 'Deactivated.')
     setToggling(false)
@@ -236,6 +232,10 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
         </div>
       )}
 
+      {confirmStatus && (
+        <HrEmployeeStatusDialog name={`${employee.first_name} ${employee.last_name}`} active={employee.active}
+          onClose={() => setConfirmStatus(false)} onConfirm={handleToggleActive} />
+      )}
       <form
         onSubmit={handleSave}
         className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5"
@@ -405,7 +405,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
 
           <button
             type="button"
-            onClick={handleToggleActive}
+            onClick={() => setConfirmStatus(true)}
             disabled={toggling}
             className={`h-10 px-4 inline-flex items-center gap-2 rounded-xl border text-sm font-medium transition-colors disabled:opacity-50 ${
               employee.active

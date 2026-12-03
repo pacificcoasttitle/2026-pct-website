@@ -1,5 +1,6 @@
 "use client"
 
+import HrEmployeeStatusDialog from './HrEmployeeStatusDialog'
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -50,6 +51,7 @@ export default function HrRosterClient({
   // showing all statuses so flagged inactive rows aren't hidden.
   const [showActive, setShowActive] = useState<'all' | 'active' | 'inactive'>(dedupOnly ? 'all' : initialStatus)
   const [flaggedOnly, setFlaggedOnly] = useState(dedupOnly)
+  const [statusTarget, setStatusTarget] = useState<HrRosterRow | null>(null)
   const [pendingId, setPendingId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
@@ -83,7 +85,6 @@ export default function HrRosterClient({
 
   async function toggleActive(emp: HrRosterRow) {
     const next = !emp.active
-    if (!window.confirm(`${next ? 'Reactivate' : 'Deactivate'} ${emp.name}?`)) return
     setActionError(null)
     setPendingId(emp.id)
     try {
@@ -148,6 +149,10 @@ export default function HrRosterClient({
   return (
     <div className="max-w-5xl mx-auto space-y-6 pt-2 lg:pt-0">
 
+      {statusTarget && (
+        <HrEmployeeStatusDialog name={statusTarget.name} active={statusTarget.active}
+          onClose={() => setStatusTarget(null)} onConfirm={() => void toggleActive(statusTarget)} />
+      )}
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -314,7 +319,7 @@ export default function HrRosterClient({
                 <td className="px-4">{emp.active ? 'Active' : 'Inactive'}</td>
                 <td className="px-4"><DropdownMenu>
                   <DropdownMenuTrigger asChild><button disabled={pendingId !== null} aria-label={`More actions for ${emp.name}`} className="rounded border px-2 py-1">More</button></DropdownMenuTrigger>
-                  <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => void toggleActive(emp)}>{emp.active ? 'Deactivate' : 'Reactivate'}</DropdownMenuItem></DropdownMenuContent>
+                  <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => setStatusTarget(emp)}>{emp.active ? 'Deactivate' : 'Reactivate'}</DropdownMenuItem></DropdownMenuContent>
                 </DropdownMenu></td>
               </tr>)}</tbody>
             </table>
