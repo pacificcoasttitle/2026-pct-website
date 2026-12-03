@@ -16,6 +16,7 @@ export default async function SmsPage() {
   await requirePageRole('sms')
   const employees = await getSmsEmployees()
   const active    = employees.filter((e) => e.active)
+  const eligible = active.filter((rep) => rep.marketing_enabled)
   const totalOptIns = employees.reduce((sum, e) => sum + e.sms_opt_ins, 0)
 
   return (
@@ -54,8 +55,8 @@ export default async function SmsPage() {
 
       {/* Studio + Send History */}
       <SmsStudioWithLogs
-        repCount={employees.length}
-        reps={employees.filter((e) => e.active).map((e) => ({
+        repCount={eligible.length}
+        reps={eligible.map((e) => ({
           slug: e.slug,
           name: e.name,
           first_name: e.first_name,

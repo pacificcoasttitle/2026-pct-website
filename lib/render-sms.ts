@@ -41,10 +41,12 @@ async function postRenderSms(
 
 export async function sendSingleSms(input: {
   phone: string
+  image_url?: string
   message: string
 } & RenderSmsOptions): Promise<RenderSmsBaseResponse> {
   return postRenderSms('/api/send-single', {
     phone: input.phone,
+    image_url: input.image_url,
     message: input.message,
     preview_mode: input.preview_mode,
     test_phone: input.test_phone,

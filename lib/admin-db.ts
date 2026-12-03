@@ -648,11 +648,13 @@ export interface SmsEmployee {
   email:         string | null
   mobile:        string | null
   active:        boolean
+  marketing_enabled: boolean
   sms_opt_ins:   number
   last_sms_at:   string | null
 }
 
 export async function getSmsEmployees(): Promise<SmsEmployee[]> {
+  await ensureMarketingRepPreferences()
   const db  = getPool()
   const res = await db.query(`
     SELECT
@@ -660,13 +662,15 @@ export async function getSmsEmployees(): Promise<SmsEmployee[]> {
       e.first_name,
       e.first_name || ' ' || e.last_name AS name,
       e.sms_code, e.email, e.mobile, e.active,
+      COALESCE(mp.marketing_enabled, true) AS marketing_enabled,
       COUNT(a.id)::int AS sms_opt_ins,
       MAX(a.created_at)::text AS last_sms_at
     FROM vcard_employees e
+    LEFT JOIN marketing_rep_preferences mp ON mp.employee_id = e.id
     LEFT JOIN vcard_employee_activity a
       ON a.employee_id = e.id AND a.activity_type = 'sms_optin'
     WHERE e.sms_code IS NOT NULL AND e.sms_code <> ''
-    GROUP BY e.id, e.slug, e.first_name, e.last_name, e.sms_code, e.email, e.mobile, e.active
+    GROUP BY e.id, e.slug, e.first_name, e.last_name, e.sms_code, e.email, e.mobile, e.active, mp.marketing_enabled
     ORDER BY e.last_name ASC
   `)
   return res.rows

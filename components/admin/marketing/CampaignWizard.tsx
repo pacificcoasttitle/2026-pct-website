@@ -36,6 +36,7 @@ export interface RepLite {
   title:              string | null
   active:             boolean
   website_active:     boolean
+  marketing_enabled:  boolean
   mailchimp_audience_id: string | null
   /** Subscriber count for the rep's audience (0 if not loaded / no audience). */
   subscribers:        number
@@ -184,9 +185,10 @@ export function CampaignWizard({ reps, mailchimpServer, regions }: Props) {
     setNamePrefix((n) => n || `${selectedTemplate.name} — ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`)
   }, [selectedTemplate])
 
-  const eligibleReps = reps.filter((r) => r.mailchimp_audience_id)
+  const eligibleReps = reps.filter((r) => r.marketing_enabled && r.mailchimp_audience_id)
 
-  const selectedReps = reps.filter((r) => selectedSlugs.has(r.slug) && r.mailchimp_audience_id)
+  const selectedReps = reps.filter((r) =>
+    selectedSlugs.has(r.slug) && r.marketing_enabled && r.mailchimp_audience_id)
   const totalSubscribers = selectedReps.reduce((sum, r) => sum + (r.subscribers || 0), 0)
 
   function toggleRep(slug: string, on: boolean) {

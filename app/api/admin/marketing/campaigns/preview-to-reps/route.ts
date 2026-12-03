@@ -144,14 +144,16 @@ export async function POST(req: NextRequest) {
   /* Prepend the heads-up banner. */
   const finalHtml = `${HEADS_UP_BANNER}\n${html}`
 
-  /* Recipients (active, emailable reps — mirrors the Sales Reps page). */
-  const { recipients, skippedNoEmail } = await getPreviewRecipientReps()
+  /* Recipients (active, emailable, and not marked No Marketing). */
+  const { recipients, skippedNoEmail, skippedNoMarketing } =
+    await getPreviewRecipientReps()
   if (recipients.length === 0) {
     return NextResponse.json({
-      sent:             0,
-      skipped_no_email: skippedNoEmail,
-      failed:           0,
-      failures:         [],
+      sent:                 0,
+      skipped_no_email:     skippedNoEmail,
+      skipped_no_marketing: skippedNoMarketing,
+      failed:               0,
+      failures:             [],
     })
   }
 
@@ -185,13 +187,14 @@ export async function POST(req: NextRequest) {
     .map((o) => ({ email: o.email, error: o.error || 'Unknown error' }))
 
   console.log(
-    `[preview-to-reps] template=${templateIdNum} recipients=${recipients.length} sent=${sent} failed=${failures.length} skipped_no_email=${skippedNoEmail}`,
+    `[preview-to-reps] template=${templateIdNum} recipients=${recipients.length} sent=${sent} failed=${failures.length} skipped_no_email=${skippedNoEmail} skipped_no_marketing=${skippedNoMarketing}`,
   )
 
   return NextResponse.json({
     sent,
-    skipped_no_email: skippedNoEmail,
-    failed:           failures.length,
+    skipped_no_email:     skippedNoEmail,
+    skipped_no_marketing: skippedNoMarketing,
+    failed:               failures.length,
     failures,
   })
 }

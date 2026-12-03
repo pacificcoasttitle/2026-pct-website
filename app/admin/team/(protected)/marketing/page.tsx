@@ -9,7 +9,7 @@
 import Link from 'next/link'
 import {
   Mail, FileText, Send, History, AlertCircle, ChevronRight,
-  ExternalLink, ChevronDown, Users,
+  ExternalLink, ChevronDown, Users, Ban,
 } from 'lucide-react'
 import { getAllEmployeesAdmin } from '@/lib/admin-db'
 import {
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/collapsible'
 import { Card } from '@/components/ui/card'
 import { RecentBatches } from '@/components/admin/marketing/RecentBatches'
+import { MarketingPreferences } from '@/components/admin/marketing/MarketingPreferences'
 
 export const metadata = { title: 'Email Marketing | PCT Team Admin' }
 export const dynamic = 'force-dynamic'
@@ -44,8 +45,19 @@ export default async function MarketingHubPage() {
   try { employees = await getAllEmployeesAdmin() } catch { /* db offline */ }
 
   const mailchimpServer  = process.env.MAILCHIMP_SERVER || 'us17'
-  const withMc           = employees.filter((e) => e.mailchimp_audience_id)
-  const noAudienceReps   = employees.filter((e) => !e.mailchimp_audience_id && e.active && e.website_active)
+  const withMc           = employees.filter((e) => e.active && e.mailchimp_audience_id && e.marketing_enabled)
+  const noAudienceReps   = employees.filter((e) =>
+    !e.mailchimp_audience_id && e.active && e.website_active && e.marketing_enabled)
+  const preferenceReps   = employees
+    .filter((e) => e.active)
+    .map((e) => ({
+      id:                    e.id,
+      name:                  e.name,
+      sms_code:              e.sms_code,
+      mailchimp_audience_id: e.mailchimp_audience_id,
+      marketing_enabled:     e.marketing_enabled,
+    }))
+  const noMarketingCount = preferenceReps.filter((e) => !e.marketing_enabled).length
   const configured       = !!(process.env.MAILCHIMP_API_KEY && process.env.MAILCHIMP_SERVER)
 
   // Sum subscribers across audiences (server-side, cached 5min upstream).
@@ -98,6 +110,36 @@ export default async function MarketingHubPage() {
           desc="Review past batches and per-rep status."
         />
       </div>
+
+      {/* ── Marketing-owned rep preferences ───────────────────── */}
+      {preferenceReps.length > 0 && (
+        <Collapsible defaultOpen={noMarketingCount > 0}>
+          <Card className="overflow-hidden p-0 gap-0">
+            <CollapsibleTrigger className="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50/60 transition-colors text-left group">
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                  <Ban className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="font-semibold text-[#03374f] text-sm">
+                    Rep Marketing Preferences
+                  </h2>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {noMarketingCount} marked No Marketing · managed here, not by HR
+                  </p>
+                </div>
+              </div>
+              <ChevronDown className="w-4 h-4 text-gray-400 group-data-[state=open]:rotate-180 transition-transform" />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="border-t border-gray-50">
+              <div className="border-b border-amber-100 bg-amber-50 px-5 py-3 text-xs leading-relaxed text-amber-800">
+                Turn on No Marketing to exclude a rep from campaigns, marketing emails, and Text Reps, including Send to All. Turn it off to include them again.
+              </div>
+              <MarketingPreferences reps={preferenceReps} />
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
+      )}
 
       {/* ── Recent batches ─────────────────────────────────────── */}
       <Card className="overflow-hidden p-0 gap-0">

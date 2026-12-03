@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireApiRole } from '@/lib/auth/guards'
-import { sendBatchMms, sendSingleSms, sendTextBatch } from '@/lib/render-sms'
+import { sendSingleSms } from '@/lib/render-sms'
 import {
-  getEmployeeAdminBySlug,
   getSmsEmployees,
   recordSmsSendLog,
-  buildRecipientsFromResponse,
   smsPhoneLast4,
-  type SmsSendLogRecipient,
+  type SmsEmployee,
 } from '@/lib/admin-db'
 
+export const maxDuration = 300
 export const runtime = 'nodejs'
 
 function defaultPreviewMode() {
@@ -18,6 +17,13 @@ function defaultPreviewMode() {
 
 function defaultTestPhone() {
   return process.env.RENDER_SMS_TEST_PHONE || undefined
+}
+
+function deliveryPhone(value: string): string {
+  const digits = value.replace(/\D/g, '')
+  if (digits.length === 10) return '+1' + digits
+  if (digits.length === 11 && digits.startsWith('1')) return '+' + digits
+  return value
 }
 
 /** Match the SMS Studio phone preview: "Hi {first_name}! {message}". */
@@ -65,157 +71,75 @@ export async function POST(req: NextRequest) {
 
     const single_rep_slug = String(body.single_rep_slug || '').trim() || undefined
 
-    // ── Single-rep TEXT — call Render /api/send-single directly ──
-    if (mode === 'text' && single_rep_slug) {
-      const rep = await getEmployeeAdminBySlug(single_rep_slug)
-      if (!rep) return NextResponse.json({ error: 'Rep not found' }, { status: 404 })
+    if (preview_mode && !test_phone) {
+      return NextResponse.json({ error: 'Enter a test phone for preview delivery.' }, { status: 400 })
+    }
+
+    const images: string[] = Array.isArray(body.imageUrls) ? body.imageUrls : []
+    if (mode === 'mms' && (!images.length || images.some(url => typeof url !== 'string' || !url.trim()))) {
+      return NextResponse.json({ error: 'Select an image for each picture message.' }, { status: 400 })
+    }
+
+    const eligible = (await getSmsEmployees()).filter(rep => rep.active && rep.marketing_enabled)
+    const bySlug = new Map(eligible.map(rep => [rep.slug, rep]))
+    type Target = { rep: SmsEmployee; image?: string }
+    const targets: Target[] = []
+    if (single_rep_slug) {
+      const rep = bySlug.get(single_rep_slug)
+      if (!rep) return NextResponse.json({ error: 'This rep is no longer eligible for marketing.' }, { status: 409 })
+      if (mode === 'text') targets.push({ rep })
+      else for (const image of images) targets.push({ rep, image })
+    } else if (mode === 'mms' && !body.send_to_all) {
+      const slugs = body.imageRepSlugs
+      if (!Array.isArray(slugs) || slugs.length !== images.length) {
+        return NextResponse.json({ error: 'Select a rep for each image and send again.' }, { status: 400 })
+      }
+      for (const [index, image] of images.entries()) {
+        const rep = bySlug.get(slugs[index])
+        if (!rep) return NextResponse.json({ error: 'An assigned rep is no longer eligible for marketing.' }, { status: 409 })
+        targets.push({ rep, image })
+      }
+    } else {
+      for (const rep of eligible) targets.push({ rep, image: mode === 'mms' ? images[0] : undefined })
+    }
+    if (!targets.length) return NextResponse.json({ error: 'No eligible reps to send to.' }, { status: 409 })
+
+    // Address each message explicitly. The relay's bulk endpoints use their own roster.
+    async function deliver({ rep, image }: Target) {
       const phone = test_phone || rep.mobile
-      if (!phone) return NextResponse.json({ error: `${rep.name} has no mobile on file. Add a Test Phone.` }, { status: 400 })
-      // send-single does not prepend a greeting; match the Studio preview.
-      const personalized = withRepGreeting(message, rep.first_name)
-      const data = await sendSingleSms({ phone, message: personalized, preview_mode })
-      const ok = Boolean(data.success)
-
-      const log_id = await recordSmsSendLog({
-        mode: 'single-text',
-        send_mode: sendModeRaw ?? 'single',
-        preview_mode,
-        test_phone: test_phone ?? null,
-        message: personalized,
-        image_urls: null,
-        total: 1,
-        successful: ok ? 1 : 0,
-        failed: ok ? 0 : 1,
-        success: ok,
-        error: ok ? null : (data.error ? String(data.error) : 'Send failed'),
-        raw_response: data,
-        actor,
-        recipients: [{
-          rep_slug:    rep.slug,
-          rep_name:    rep.name,
-          sms_code:    rep.sms_code ?? null,
-          phone_last4: smsPhoneLast4(phone),
-          status:      ok ? 'sent' : 'failed',
-          error:       ok ? null : (data.error ? String(data.error) : 'Send failed'),
-        }],
-      })
-
-      return NextResponse.json(
-        { ...data, log_id, mode: 'single-text', target: { slug: rep.slug, name: rep.name, phone, sms_code: rep.sms_code } },
-        { status: ok ? 200 : 502 },
-      )
+      let error: string | null = null
+      try {
+        if (!phone) throw new Error('No mobile number on file.')
+        const result = await sendSingleSms({
+          phone: deliveryPhone(phone), message: withRepGreeting(message, rep.first_name), image_url: image, preview_mode, test_phone,
+        })
+        if (!result.success) throw new Error(result.error || 'Delivery failed.')
+      } catch (err) {
+        error = err instanceof Error ? err.message : 'Delivery failed.'
+      }
+      return {
+        rep_slug: rep.slug, rep_name: rep.name, sms_code: rep.sms_code,
+        phone_last4: smsPhoneLast4(phone), status: error ? 'failed' : 'sent', error,
+      }
     }
 
-    if (mode === 'text') {
-      const data = await sendTextBatch({ message, preview_mode, test_phone })
-      // Build recipient rows from response, falling back to the active rep roster
-      const allReps = await getSmsEmployees()
-      const fallback: SmsSendLogRecipient[] = allReps
-        .filter((e) => e.active)
-        .map((e) => ({
-          rep_slug:    e.slug,
-          rep_name:    e.name,
-          sms_code:    e.sms_code,
-          phone_last4: smsPhoneLast4(test_phone || e.mobile),
-          status:      data.success ? 'sent' : 'unknown',
-          error:       null,
-        }))
-      const recipients = buildRecipientsFromResponse(data, fallback)
-      const ok = Boolean(data.success)
-
-      const r = data as Record<string, unknown>
-      const sentFromList   = recipients.filter((x) => (x.status || '').toLowerCase() === 'sent').length
-      const failedFromList = recipients.filter((x) => {
-        const s = (x.status || '').toLowerCase()
-        return s === 'failed' || s === 'error'
-      }).length
-      const totalCount      = Number(r.total      ?? r.recipient_count ?? recipients.length)
-      const successfulCount = Number(r.successful ?? r.success_count   ?? (recipients.length ? sentFromList   : (ok ? totalCount : 0)))
-      const failedCount     = Number(r.failed     ?? r.fail_count      ?? (recipients.length ? failedFromList : (ok ? 0 : totalCount)))
-
-      const log_id = await recordSmsSendLog({
-        mode: 'text',
-        send_mode: sendModeRaw ?? 'all',
-        preview_mode,
-        test_phone: test_phone ?? null,
-        message,
-        image_urls: null,
-        total:       totalCount,
-        successful:  successfulCount,
-        failed:      failedCount,
-        success:     ok,
-        error:       ok ? null : (data.error ? String(data.error) : null),
-        raw_response: data,
-        actor,
-        recipients,
-      })
-
-      return NextResponse.json({ ...data, log_id }, { status: data.success ? 200 : 502 })
+    const deliveries = preview_mode ? targets.slice(0, 1) : targets
+    const recipients = []
+    for (let i = 0; i < deliveries.length; i += 5) {
+      recipients.push(...await Promise.all(deliveries.slice(i, i + 5).map(deliver)))
     }
-
-    const imageUrls = Array.isArray(body.imageUrls)
-      ? body.imageUrls.map((v: unknown) => String(v || '').trim()).filter(Boolean)
-      : []
-    if (!imageUrls.length) {
-      return NextResponse.json({ error: 'At least one image URL is required for MMS' }, { status: 400 })
+    const successful = recipients.filter(r => r.status === 'sent').length
+    const summary = {
+      success: successful > 0, total: recipients.length, successful, failed: recipients.length - successful,
+      error: successful ? null : recipients[0].error, recipients,
     }
-
-    const send_to_all = Boolean(body.send_to_all)
-    const images = imageUrls.map((url: string) => ({ url }))
-    const data = await sendBatchMms({
-      images,
-      message,
-      send_to_all,
-      preview_mode,
-      test_phone,
-    })
-
-    // Surface a clearer message when Render returns success:false but no error
-    if (!data.success && !data.error) {
-      const failed   = (data as { failed?: number }).failed
-      const total    = (data as { total?: number }).total
-      const summary  = `SMS service rejected the batch (${failed ?? '?'} of ${total ?? '?'} failed). Check Render logs and that R2 image URLs are publicly fetchable.`
-      ;(data as { error?: string }).error = summary
-    }
-
-    // Recipient log for MMS — Render usually returns a `recipients` array
-    // somewhere in the payload. buildRecipientsFromResponse digs through
-    // common wrappers and key aliases so we don't lose the per-rep detail.
-    const recipients = buildRecipientsFromResponse(data, [])
-    const ok = Boolean(data.success)
-
-    // Totals: Render uses success_count / fail_count / recipient_count
-    // (per docs/SYSTEMS-TECHNICAL-INTERNALS.md), but other batch shapes
-    // use successful / failed / total. Derive from the recipient list as
-    // a final fallback so the log always reflects reality.
-    const r = data as Record<string, unknown>
-    const sentFromList   = recipients.filter((x) => (x.status || '').toLowerCase() === 'sent').length
-    const failedFromList = recipients.filter((x) => {
-      const s = (x.status || '').toLowerCase()
-      return s === 'failed' || s === 'error'
-    }).length
-    const totalCount      = Number(r.total      ?? r.recipient_count ?? recipients.length)
-    const successfulCount = Number(r.successful ?? r.success_count   ?? (recipients.length ? sentFromList   : (ok ? totalCount : 0)))
-    const failedCount     = Number(r.failed     ?? r.fail_count      ?? (recipients.length ? failedFromList : (ok ? 0 : totalCount || 1)))
-
     const log_id = await recordSmsSendLog({
-      mode: 'mms',
-      send_mode: sendModeRaw,
-      preview_mode,
-      test_phone: test_phone ?? null,
-      message,
-      image_urls: imageUrls,
-      total:       totalCount,
-      successful:  successfulCount,
-      failed:      failedCount,
-      success:     ok,
-      error:       ok ? null : (data.error ? String(data.error) : null),
-      raw_response: data,
-      actor,
-      recipients,
+      ...summary, mode: mode === 'text' && single_rep_slug ? 'single-text' : mode,
+      send_mode: sendModeRaw ?? (single_rep_slug ? 'single' : mode === 'mms' && !body.send_to_all ? 'per-image' : 'all'),
+      preview_mode, test_phone: test_phone ?? null, message, image_urls: mode === 'mms' ? images : null,
+      raw_response: summary, actor,
     })
-
-    return NextResponse.json({ ...data, log_id }, { status: data.success ? 200 : 502 })
+    return NextResponse.json({ ...summary, log_id }, { status: summary.success ? 200 : 502 })
   } catch (err) {
     console.error('SMS Studio API error:', err)
     return NextResponse.json({ error: 'Server error' }, { status: 500 })

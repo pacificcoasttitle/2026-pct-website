@@ -137,6 +137,7 @@ export async function POST(
   let skipped_no_report      = 0
   let skipped_inactive       = 0
   let skipped_no_email       = 0
+  let skipped_no_marketing   = 0
 
   const targets: SendTarget[] = []
 
@@ -172,6 +173,10 @@ export async function POST(
       skipped_inactive++
       continue
     }
+    if (employee && !employee.marketing_enabled) {
+      skipped_no_marketing++
+      continue
+    }
     const email    = (employee?.email || '').trim()
     if (!email) {
       skipped_no_email++
@@ -200,7 +205,8 @@ export async function POST(
     targets.push({ email, context })
   }
 
-  const skipped = skipped_no_campaign_id + skipped_no_report + skipped_inactive + skipped_no_email
+  const skipped =
+    skipped_no_campaign_id + skipped_no_report + skipped_inactive + skipped_no_email + skipped_no_marketing
 
   if (targets.length === 0) {
     return NextResponse.json(
@@ -213,6 +219,7 @@ export async function POST(
         skipped_no_report,
         skipped_inactive,
         skipped_no_email,
+        skipped_no_marketing,
         failures: [],
       },
       { status: 200 },
@@ -267,7 +274,8 @@ export async function POST(
   console.log(
     `[send-stats] batch=${batchId} sent=${sent} failed=${failed} ` +
       `skipped=${skipped} (no_campaign_id=${skipped_no_campaign_id} ` +
-      `no_report=${skipped_no_report} inactive=${skipped_inactive} no_email=${skipped_no_email})`,
+      `no_report=${skipped_no_report} inactive=${skipped_inactive} no_email=${skipped_no_email} ` +
+      `no_marketing=${skipped_no_marketing})`,
   )
 
   return NextResponse.json(
@@ -280,6 +288,7 @@ export async function POST(
       skipped_no_report,
       skipped_inactive,
       skipped_no_email,
+      skipped_no_marketing,
       failures,
     },
     { status: 200 },

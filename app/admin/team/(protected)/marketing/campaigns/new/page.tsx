@@ -48,12 +48,11 @@ export default async function NewCampaignPage() {
   let employees: Awaited<ReturnType<typeof getAllEmployeesAdmin>> = []
   try { employees = await getAllEmployeesAdmin() } catch { /* db offline */ }
 
-  // Recipient roster = active reps WITH a Mailchimp audience (the sendable
-  // list). website_active is a public-vCard visibility flag and is NOT a
-  // campaign-eligibility criterion. The has-audience check uses the same
-  // truthy semantics as the client layer (null and '' both excluded).
+  // Recipient roster = active, marketing-enabled reps WITH a Mailchimp
+  // audience. website_active is public-vCard visibility and is not a
+  // campaign-eligibility criterion.
   const showable = employees
-    .filter((e) => e.active && !!e.mailchimp_audience_id)
+    .filter((e) => e.active && e.marketing_enabled && !!e.mailchimp_audience_id)
     .sort((a, b) => a.name.localeCompare(b.name))
 
   const counts = await Promise.all(
@@ -69,6 +68,7 @@ export default async function NewCampaignPage() {
     title:                 e.title,
     active:                e.active,
     website_active:        e.website_active,
+    marketing_enabled:     e.marketing_enabled,
     mailchimp_audience_id: e.mailchimp_audience_id ?? null,
     subscribers:           counts[i],
     region:                regionFromOffice(e.office_name),

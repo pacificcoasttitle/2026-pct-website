@@ -167,6 +167,20 @@ export async function POST(req: NextRequest) {
       }
       result.repName = rep.name
 
+      if (!rep.active) {
+        result.status = 'skipped'
+        result.error  = 'Rep is inactive'
+        console.warn(`[batch ${batchId}] rep ${slug}: inactive`)
+        return result
+      }
+
+      if (!rep.marketing_enabled) {
+        result.status = 'skipped'
+        result.error  = 'Rep is marked No Marketing'
+        console.warn(`[batch ${batchId}] rep ${slug}: marketing disabled`)
+        return result
+      }
+
       const audienceId = (rep.mailchimp_audience_id ?? '').trim()
       result.audienceId = audienceId || null
       if (!audienceId) {

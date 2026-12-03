@@ -8,9 +8,8 @@
  * own draft table (marketing_rep_recap_drafts) and recipient source so
  * the working manager flow is never touched.
  *
- * Recipients: getPreviewRecipientReps() — active employees with a
- * non-empty email (blank-email reps are skipped and counted). Org-wide
- * content (the calendar has no rep association).
+ * Recipients: getPreviewRecipientReps() — active, marketing-enabled employees
+ * with a non-empty email. Org-wide content (the calendar has no rep association).
  *
  * Send: SendGrid via getSg(), one `to:` per rep, fanned out with a
  * concurrency worker pool (limit 5) like the preview-to-reps route.

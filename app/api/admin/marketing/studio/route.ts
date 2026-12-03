@@ -88,19 +88,34 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Campaign name, audience, subject, and html are required' }, { status: 400 })
       }
 
-      // ── Resolve merge tags with real rep data ─────────────────
-      let html = rawHtml
-      if (repSlug) {
-        try {
-          const rep = await getEmployeeAdminBySlug(repSlug)
-          if (rep) {
-            html = replaceMergeTags(html, rep)
-          }
-        } catch (err) {
-          console.warn('Failed to resolve rep merge tags:', err)
-          // Continue with raw HTML rather than failing the campaign
-        }
+      // A campaign must resolve to a live rep record so the marketing-owned
+      // No Marketing preference cannot be bypassed with a raw audience ID.
+      if (!repSlug) {
+        return NextResponse.json({ error: 'repSlug is required' }, { status: 400 })
       }
+      const rep = await getEmployeeAdminBySlug(repSlug)
+      if (!rep) {
+        return NextResponse.json({ error: 'Rep not found' }, { status: 404 })
+      }
+      if (!rep.active) {
+        return NextResponse.json(
+          { error: `${rep.name} is inactive` },
+          { status: 409 },
+        )
+      }
+      if (!rep.marketing_enabled) {
+        return NextResponse.json(
+          { error: `${rep.name} is marked No Marketing` },
+          { status: 409 },
+        )
+      }
+      if ((rep.mailchimp_audience_id || '').trim() !== audienceId) {
+        return NextResponse.json(
+          { error: 'Audience does not match the selected rep' },
+          { status: 400 },
+        )
+      }
+      const html = replaceMergeTags(rawHtml, rep)
 
       // ── 1. Create campaign ────────────────────────────────────
       const createRes = await fetch(`https://${server}.api.mailchimp.com/3.0/campaigns`, {

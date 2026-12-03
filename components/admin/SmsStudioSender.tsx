@@ -381,6 +381,7 @@ export function SmsStudioSender({ repCount, reps, onSendComplete }: Props) {
       }
       if (mode === 'mms') {
         payload.imageUrls = images.filter((i) => i.url).map((i) => i.url)
+        if (sendMode === 'per-image') payload.imageRepSlugs = images.filter((i) => i.url).map((i) => i.repSlug)
         payload.send_to_all = sendMode === 'all'
         if (sendMode === 'single') payload.single_rep_slug = singleRepSlug
       } else {
