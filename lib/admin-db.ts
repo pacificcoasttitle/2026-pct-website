@@ -2805,6 +2805,7 @@ export interface BulkInviteEligibleResult {
    *  create) or 'existing_open' (latest is draft/invited/in_progress →
    *  reuse + send). Anyone whose LATEST onboarding is submitted/finalized
    *  is EXCLUDED (done / mid-review). */
+  excluded: Array<{ id: number; name: string; reason: string }>
   eligible: BulkInviteEligibleRow[]
   /** Excluded because they have no (blank) work email — REPORTED, not dropped. */
   skippedNoEmail: Array<{ id: number; name: string }>
@@ -2851,7 +2852,7 @@ export interface BulkInviteEligibleResult {
 export async function getEmployeesEligibleForBulkInvite(): Promise<BulkInviteEligibleResult> {
   const db = getPool()
   const res = await db.query(
-    `SELECT e.id,
+    `SELECT e.id, e.is_new_hire,
             TRIM(COALESCE(e.first_name,'') || ' ' || COALESCE(e.last_name,'')) AS name,
             NULLIF(TRIM(e.email), '') AS email,
             latest_ob.id     AS latest_onboarding_id,
@@ -2863,23 +2864,24 @@ export async function getEmployeesEligibleForBulkInvite(): Promise<BulkInviteEli
           ORDER BY o.id DESC LIMIT 1
        ) latest_ob ON true
       WHERE e.active = true
-        AND e.is_new_hire = false
-        -- Exclude when the LATEST onboarding is done / mid-review — never
-        -- re-invite, regardless of any older rows. ⚠️ Use IS DISTINCT FROM
-        -- so a NULL latest status (NO onboarding at all) is NOT excluded
-        -- (NULL IN (...) is NULL → NOT NULL is NULL → would wrongly drop
-        -- brand-new employees).
-        AND latest_ob.status IS DISTINCT FROM 'submitted'
-        AND latest_ob.status IS DISTINCT FROM 'finalized'
       ORDER BY e.first_name ASC, e.last_name ASC, e.id ASC`,
   )
 
   const sendable = new Set<string>(HR_ONBOARDING_SENDABLE_STATUSES)
+  const excluded: BulkInviteEligibleResult['excluded'] = []
   const eligible: BulkInviteEligibleRow[] = []
   const skippedNoEmail: Array<{ id: number; name: string }> = []
   for (const r of res.rows) {
     const name = String(r.name || '').trim() || `Employee #${r.id}`
+    const status = r.latest_onboarding_status
+    if (r.is_new_hire !== false || status === 'submitted' || status === 'finalized') {
+      const reason = r.is_new_hire !== false ? 'New hire' :
+        status === 'submitted' ? 'Submitted for HR review' : 'Onboarding finalized'
+      excluded.push({ id: r.id, name, reason })
+      continue
+    }
     if (r.email == null) {
+      excluded.push({ id: r.id, name, reason: 'Missing work email' })
       skippedNoEmail.push({ id: r.id, name })
       continue
     }
@@ -2900,6 +2902,7 @@ export async function getEmployeesEligibleForBulkInvite(): Promise<BulkInviteEli
   const newCount = eligible.filter((e) => e.category === 'new').length
   return {
     eligible,
+    excluded,
     skippedNoEmail,
     counts: { total: eligible.length, new: newCount, existingOpen: eligible.length - newCount },
   }

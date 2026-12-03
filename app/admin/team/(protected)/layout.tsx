@@ -26,7 +26,7 @@ export default async function TeamAdminLayout({
       <AdminSidebar username={session.username} role={session.role} />
 
       {/* Main content — full width for command-center UIs */}
-      <main className="flex-1 min-w-0 flex flex-col overflow-x-hidden">
+      <main className="flex-1 min-w-0 flex flex-col overflow-x-clip">
         <div className="pct-workspace-content flex-1 px-4 pb-6 pt-20 lg:p-8">
           {children}
         </div>

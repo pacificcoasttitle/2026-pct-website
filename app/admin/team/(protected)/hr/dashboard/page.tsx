@@ -61,23 +61,23 @@ export default async function HrDashboardPage() {
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total Headcount', value: stats.total,    icon: Users,    color: 'bg-[#03374f]/8 text-[#03374f]' },
-          { label: 'Active',          value: stats.active,   icon: Users,    color: 'bg-green-50 text-green-600' },
-          { label: 'Inactive',        value: stats.inactive, icon: Users,    color: stats.inactive > 0 ? 'bg-gray-100 text-gray-500' : 'bg-gray-50 text-gray-400' },
+          { label: 'Total Headcount', href: '/admin/team/hr?status=all', value: stats.total,    icon: Users,    color: 'bg-[#03374f]/8 text-[#03374f]' },
+          { label: 'Active', href: '/admin/team/hr?status=active',          value: stats.active,   icon: Users,    color: 'bg-green-50 text-green-600' },
+          { label: 'Inactive', href: '/admin/team/hr?status=inactive',        value: stats.inactive, icon: Users,    color: stats.inactive > 0 ? 'bg-gray-100 text-gray-500' : 'bg-gray-50 text-gray-400' },
           {
-            label: 'Need Review',
+            label: 'Need Review', href: '/admin/team/hr?dedup=1',
             value: stats.needsDedupReview,
             icon:  AlertTriangle,
             color: stats.needsDedupReview > 0 ? 'bg-amber-50 text-amber-600' : 'bg-gray-50 text-gray-400',
           },
         ].map((s) => (
-          <div key={s.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <Link href={s.href} key={s.label} className="hover:border-[#f26b2b] bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
             <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${s.color}`}>
               <s.icon className="w-4.5 h-4.5" />
             </div>
             <div className="text-2xl font-bold text-[#03374f]">{s.value}</div>
             <div className="text-xs text-gray-500 mt-0.5">{s.label}</div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -178,7 +178,7 @@ export default async function HrDashboardPage() {
           </div>
           <div className="space-y-2.5">
             {stats.byDepartment.map((d) => (
-              <div key={d.department}>
+              <Link className="block hover:underline" key={d.department} href={`/admin/team/hr?status=all&department=${encodeURIComponent(d.department)}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm text-gray-600 truncate">{d.department}</span>
                   <span className="text-sm font-bold text-[#03374f] ml-3 flex-shrink-0">{d.count}</span>
@@ -189,7 +189,7 @@ export default async function HrDashboardPage() {
                     style={{ width: `${(d.count / maxDept) * 100}%` }}
                   />
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -202,7 +202,7 @@ export default async function HrDashboardPage() {
           </div>
           <div className="space-y-2.5">
             {stats.byOffice.map((o) => (
-              <div key={o.office}>
+              <Link className="block hover:underline" key={o.office} href={`/admin/team/hr?status=all&office=${encodeURIComponent(o.office)}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm text-gray-600 truncate">{o.office}</span>
                   <span className="text-sm font-bold text-[#03374f] ml-3 flex-shrink-0">{o.count}</span>
@@ -213,7 +213,7 @@ export default async function HrDashboardPage() {
                     style={{ width: `${(o.count / maxOffice) * 100}%` }}
                   />
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

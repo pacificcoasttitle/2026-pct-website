@@ -74,6 +74,7 @@ export default function HrOnboardingClient({
   onboardings,
   employees,
   initialEmployeeId = '',
+  recipients = [], excluded = [],
   bulkEligibleCount = 0,
   bulkNewCount = 0,
   bulkExistingOpenCount = 0,
@@ -81,6 +82,8 @@ export default function HrOnboardingClient({
   onboardings: OnboardingRow[]
   employees:   EmployeeOption[]
   initialEmployeeId?: string
+  recipients?: Array<{ id: number; name: string; email: string }>
+  excluded?: Array<{ id: number; name: string; reason: string }>
   bulkEligibleCount?: number
   bulkNewCount?: number
   bulkExistingOpenCount?: number
@@ -145,7 +148,7 @@ export default function HrOnboardingClient({
       const res = await fetch('/api/admin/hr/onboarding/bulk-invite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'real' }),
+        body: JSON.stringify({ mode: 'real', audience: recipients.map(({ id, email }) => [id, email]) }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data?.ok) {
@@ -170,6 +173,8 @@ export default function HrOnboardingClient({
     [onboardings, statusFilter],
   )
 
+  const [audienceOpen, setAudienceOpen] = useState(false)
+  const [pickerText, setPickerText] = useState<string | null>(null)
   const [pickedEmployee, setPickedEmployee] = useState(initialEmployeeId)
 
   // Personal-email modal (shown at send). The new hire's PCT email isn't
@@ -223,6 +228,7 @@ export default function HrOnboardingClient({
       }
       setOk(`Invite sent to ${sent?.sent_to || recipientEmail}.`)
       setPickedEmployee('')
+      setPickerText(null)
       setModalOpen(false)
       setPersonalEmail('')
       router.refresh()
@@ -308,7 +314,7 @@ export default function HrOnboardingClient({
         </div>
         <Link
           href="/admin/team/hr/onboarding/templates"
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-[#03374f] shadow-sm transition-colors hover:border-[#f26b2b]/40 hover:text-[#f26b2b]"
+          className="shrink-0 whitespace-nowrap inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-[#03374f] shadow-sm transition-colors hover:border-[#f26b2b]/40 hover:text-[#f26b2b]"
         >
           <ClipboardList className="h-3.5 w-3.5" />
           Manage Checklists
@@ -333,19 +339,18 @@ export default function HrOnboardingClient({
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
           <div className="flex-1">
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">Employee</label>
-            <select
-              value={pickedEmployee}
-              onChange={(e) => setPickedEmployee(e.target.value)}
-              className={INPUT}
-            >
-              <option value="">Select an employee…</option>
-              {sortedEmployees.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.name}{e.email ? ` — ${e.email}` : ''}
-                </option>
-              ))}
-            </select>
+            <label htmlFor="invite-picker" className="block text-xs font-semibold mb-1.5">Employee</label>
+            <input id="invite-picker" list="invite-options" className={INPUT} placeholder="Search by name or email"
+              value={pickerText ?? (selectedEmployee ? `${selectedEmployee.name} — ${selectedEmployee.email || selectedEmployee.id}` : '')}
+              onChange={e => {
+                const value = e.target.value
+                setPickerText(value)
+                const match = sortedEmployees.find(person => `${person.name} — ${person.email || person.id}` === value)
+                setPickedEmployee(match ? String(match.id) : '')
+              }} />
+            <datalist id="invite-options">{sortedEmployees.map(person =>
+              <option key={person.id} value={`${person.name} — ${person.email || person.id}`} />
+            )}</datalist>
           </div>
           <button
             type="button"
@@ -382,7 +387,7 @@ export default function HrOnboardingClient({
           <div>
             <h2 className="text-sm font-bold text-[#03374f]">Send update invites to existing employees</h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              <span className="font-semibold text-[#03374f]">{bulkEligibleCount} eligible</span>
+              <button type="button" aria-expanded={audienceOpen} aria-controls="bulk-audience" className="font-semibold text-[#03374f] underline" onClick={() => setAudienceOpen(!audienceOpen)}>{bulkEligibleCount} eligible</button>
               {' '}({bulkNewCount} new, {bulkExistingOpenCount} existing open). Active existing staff
               with a work email; already-submitted onboardings are excluded.
             </p>
@@ -392,7 +397,18 @@ export default function HrOnboardingClient({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+        {audienceOpen && <section id="bulk-audience" className="grid gap-4 sm:grid-cols-2">
+          <div><h3 className="font-semibold text-sm">Recipients ({recipients.length})</h3>
+            <ul className="max-h-60 overflow-y-auto divide-y">{recipients.map(r =>
+              <li key={r.id} className="py-2 text-sm">{r.name}<div className="text-xs text-gray-600">{r.email}</div></li>)}</ul>
+          </div>
+          <div><h3 className="font-semibold text-sm">Excluded active employees ({excluded.length})</h3>
+            {excluded.length === 0 && <p className="text-sm">None</p>}
+            <ul className="max-h-60 overflow-y-auto divide-y">{excluded.map(r =>
+              <li key={r.id} className="py-2 text-sm">{r.name}<div className="text-xs text-gray-600">{r.reason}</div></li>)}</ul>
+          </div>
+        </section>}
+        <div>
           {/* DEFAULT: preview / dry run — creates nothing. */}
           <button
             type="button"
@@ -404,6 +420,8 @@ export default function HrOnboardingClient({
             Preview (dry run)
           </button>
 
+        </div>
+        <details className="border-t pt-4"><summary className="cursor-pointer text-sm font-semibold mb-3">Send invitations to staff</summary>
           {/* DISTINCT, explicit real send — its own confirm names count + destination. */}
           <button
             type="button"
@@ -414,7 +432,7 @@ export default function HrOnboardingClient({
             {bulkBusy === 'real' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             Send for real to {bulkEligibleCount} employees
           </button>
-        </div>
+        </details>
 
         <p className="text-[11px] text-gray-400">
           Preview is safe and repeatable (no records, one sample email). “Send for real” emails employees at their work addresses — it asks for confirmation first.
@@ -537,7 +555,7 @@ export default function HrOnboardingClient({
                     STATUS_STYLE[o.status] ?? 'bg-gray-100 text-gray-500 border-gray-200'
                   }`}
                 >
-                  {o.status.replace('_', ' ')}
+                  {o.status.replace('_', ' ')}{o.status === 'finalized' && o.checklist && o.checklist.complete < o.checklist.total ? ' · checklist incomplete' : ''}
                 </span>
 
                 {isExpired(o) && (
@@ -559,7 +577,7 @@ export default function HrOnboardingClient({
                   Review
                 </Link>
 
-                <button
+                {['draft', 'invited', 'in_progress'].includes(o.status) && <button
                   type="button"
                   onClick={() => handleResend(o.id)}
                   disabled={resendingId === o.id || o.status === 'finalized' || o.status === 'cancelled'}
@@ -568,7 +586,7 @@ export default function HrOnboardingClient({
                 >
                   {resendingId === o.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   Resend
-                </button>
+                </button>}
 
                 {o.status !== 'finalized' && o.status !== 'cancelled' && (
                   <button

@@ -20,11 +20,11 @@ export const revalidate = 60
 export default async function HrRosterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ dedup?: string }>
+  searchParams: Promise<{ dedup?: string; status?: string; office?: string; department?: string }>
 }) {
   await requirePageRole('hr-tools')
 
-  const { dedup } = await searchParams
+  const { dedup, status, office, department } = await searchParams
   const dedupOnly = dedup === '1'
 
   const employees = await getAllHrEmployees()
@@ -40,5 +40,5 @@ export default async function HrRosterPage({
     needs_dedup_review: e.needs_dedup_review,
   }))
 
-  return <HrRosterClient employees={data} dedupOnly={dedupOnly} />
+  return <HrRosterClient key={JSON.stringify([dedup,status,office,department])} initialStatus={status === 'all' || status === 'inactive' ? status : 'active'} initialOffice={office} initialDepartment={department} employees={data} dedupOnly={dedupOnly} />
 }

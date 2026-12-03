@@ -10,7 +10,6 @@ import {
   UserX,
   RotateCcw,
   Upload,
-  User as UserIcon,
 } from 'lucide-react'
 import PhoneInput, { isValidUsPhone } from '@/components/ui/PhoneInput'
 
@@ -89,6 +88,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
 
   // Headshot URL is managed by its own upload route + clear action (kept
   // out of the core form state so the dedicated photo flow owns it).
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(employee.photo_url)
 
   const [form, setForm] = useState({
@@ -162,8 +162,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
     const next = !employee.active
     if (next === false) {
       const okConfirm = window.confirm(
-        `Deactivate ${employee.first_name} ${employee.last_name}? They'll be marked inactive. ` +
-          `This does not delete the record or change their signature/marketing presence.`,
+        `Deactivate ${employee.first_name} ${employee.last_name}? They'll be marked inactive.`,
       )
       if (!okConfirm) return
     }
@@ -195,6 +194,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
         setError(data?.error || 'Upload failed.')
         return
       }
+      setFailedPhoto(null)
       setPhotoUrl(data.url as string)
       setOk('Headshot updated.')
       router.refresh()
@@ -240,15 +240,15 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
         {/* Headshot */}
         <div className="flex items-center gap-4 pb-1">
           <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center flex-shrink-0">
-            {photoUrl ? (
+            {photoUrl && photoUrl !== failedPhoto ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoUrl} alt="Headshot" className="w-full h-full object-cover" />
+              <img onError={() => setFailedPhoto(photoUrl)} src={photoUrl} alt="Headshot" className="w-full h-full object-cover" />
             ) : (
-              <UserIcon className="w-8 h-8 text-gray-300" />
+              <span className="text-xl font-semibold text-[#03374f]">{employee.first_name[0]}{employee.last_name[0]}</span>
             )}
           </div>
           <div className="space-y-2">
-            <label className={LABEL}>Headshot</label>
+            <label htmlFor="hr-headshot" className={LABEL}>Headshot</label>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -270,7 +270,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
                 </button>
               )}
               <input
-                ref={fileRef}
+                id="hr-headshot" ref={fileRef}
                 type="file"
                 accept="image/*"
                 className="hidden"
@@ -283,34 +283,34 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>First name *</label>
-            <input className={INPUT} value={form.first_name} onChange={(e) => set('first_name', e.target.value)} />
+            <label htmlFor="hr-first-name" className={LABEL}>First name *</label>
+            <input id="hr-first-name" className={INPUT} value={form.first_name} onChange={(e) => set('first_name', e.target.value)} />
           </div>
           <div>
-            <label className={LABEL}>Last name *</label>
-            <input className={INPUT} value={form.last_name} onChange={(e) => set('last_name', e.target.value)} />
+            <label htmlFor="hr-last-name" className={LABEL}>Last name *</label>
+            <input id="hr-last-name" className={INPUT} value={form.last_name} onChange={(e) => set('last_name', e.target.value)} />
           </div>
         </div>
 
         <div>
-          <label className={LABEL}>Full legal name</label>
-          <input className={INPUT} value={form.full_legal_name} onChange={(e) => set('full_legal_name', e.target.value)} />
+          <label htmlFor="hr-full-legal-name" className={LABEL}>Full legal name</label>
+          <input id="hr-full-legal-name" className={INPUT} value={form.full_legal_name} onChange={(e) => set('full_legal_name', e.target.value)} />
         </div>
 
         <div>
-          <label className={LABEL}>Email *</label>
-          <input type="email" className={INPUT} value={form.email} onChange={(e) => set('email', e.target.value)} />
+          <label htmlFor="hr-email" className={LABEL}>Email *</label>
+          <input id="hr-email" type="email" className={INPUT} value={form.email} onChange={(e) => set('email', e.target.value)} />
         </div>
 
         <div>
-          <label className={LABEL}>Title</label>
-          <input className={INPUT} value={form.title} onChange={(e) => set('title', e.target.value)} />
+          <label htmlFor="hr-title" className={LABEL}>Title</label>
+          <input id="hr-title" className={INPUT} value={form.title} onChange={(e) => set('title', e.target.value)} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>Department</label>
-            <input
+            <label htmlFor="hr-department" className={LABEL}>Department</label>
+            <input id="hr-department"
               className={INPUT}
               list="hr-edit-departments"
               value={form.department}
@@ -321,8 +321,8 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
             </datalist>
           </div>
           <div>
-            <label className={LABEL}>Office</label>
-            <input
+            <label htmlFor="hr-office" className={LABEL}>Office</label>
+            <input id="hr-office"
               className={INPUT}
               list="hr-edit-offices"
               value={form.office}
@@ -336,19 +336,19 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>Mobile</label>
-            <PhoneInput className={INPUT} value={form.mobile} onChange={(v) => set('mobile', v)} />
+            <label htmlFor="hr-mobile" className={LABEL}>Mobile</label>
+            <PhoneInput id="hr-mobile" className={INPUT} value={form.mobile} onChange={(v) => set('mobile', v)} />
           </div>
           <div>
-            <label className={LABEL}>Office phone</label>
-            <PhoneInput className={INPUT} value={form.office_phone} onChange={(v) => set('office_phone', v)} />
+            <label htmlFor="hr-office-phone" className={LABEL}>Office phone</label>
+            <PhoneInput id="hr-office-phone" className={INPUT} value={form.office_phone} onChange={(v) => set('office_phone', v)} />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>Birthday</label>
-            <input
+            <label htmlFor="hr-birthday" className={LABEL}>Birthday</label>
+            <input id="hr-birthday"
               type="date"
               className={INPUT}
               value={form.birthday}
@@ -356,8 +356,8 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
             />
           </div>
           <div>
-            <label className={LABEL}>Start date</label>
-            <input
+            <label htmlFor="hr-start-date" className={LABEL}>Start date</label>
+            <input id="hr-start-date"
               type="date"
               className={INPUT}
               value={form.start_date}
@@ -371,7 +371,7 @@ export default function HrEmployeeEditForm({ employee, departments, offices }: P
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+        <div className="sticky bottom-0 z-10 flex items-center justify-between bg-white py-3 border-t border-gray-200">
           <button
             type="submit"
             disabled={saving}

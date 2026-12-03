@@ -62,6 +62,8 @@ export default async function HrOnboardingPage({
       onboardings={list}
       employees={employees}
       initialEmployeeId={initialEmployeeId}
+      recipients={bulkEligible.eligible.map(({ id, name, email }) => ({ id, name, email }))}
+      excluded={bulkEligible.excluded}
       bulkEligibleCount={bulkEligible.counts.total}
       bulkNewCount={bulkEligible.counts.new}
       bulkExistingOpenCount={bulkEligible.counts.existingOpen}

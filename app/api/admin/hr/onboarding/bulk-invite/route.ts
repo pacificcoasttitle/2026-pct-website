@@ -173,6 +173,11 @@ export async function POST(request: Request) {
 
   const { eligible, skippedNoEmail, counts } = await getEmployeesEligibleForBulkInvite()
 
+  if (mode === 'real' && body.audience !== undefined &&
+      JSON.stringify(body.audience) !== JSON.stringify(eligible.map(({ id, email }) => [id, email]))) {
+    return NextResponse.json({ error: 'The recipient list changed. Refresh the page and review it before sending.' }, { status: 409 })
+  }
+
   const sg = getSg()
   if (!sg) {
     return NextResponse.json(

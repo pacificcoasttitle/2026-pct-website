@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
 import {
   Search,
@@ -10,14 +11,14 @@ import {
   LayoutDashboard,
   UserPlus,
   Loader2,
-  UserX,
-  RotateCcw,
   Share2,
 } from 'lucide-react'
 
 // ⚠️ Testing recipient (display only — the server holds the authoritative
 // override HR_ROSTER_SHARE_TEST_EMAIL || ghernandez@pct.com).
 const SHARE_TEST_RECIPIENT = 'ghernandez@pct.com'
+
+function group(value: string | null) { return value?.trim() || '(Unassigned)' }
 
 interface HrRosterRow {
   id:                 number
@@ -32,17 +33,22 @@ interface HrRosterRow {
 
 export default function HrRosterClient({
   employees,
-  dedupOnly = false,
+  dedupOnly = false, initialStatus = 'active', initialDepartment = 'all', initialOffice = 'all',
 }: {
   employees: HrRosterRow[]
+  initialStatus?: 'all' | 'active' | 'inactive'
+  initialDepartment?: string
+  initialOffice?: string
   dedupOnly?: boolean
 }) {
   const router = useRouter()
   const [query,      setQuery]      = useState('')
-  const [deptFilter, setDeptFilter] = useState('all')
+  const [deptFilter, setDeptFilter] = useState(initialDepartment)
+  const [officeFilter, setOfficeFilter] = useState(initialOffice)
+  const [sort, setSort] = useState<{field: 'name' | 'department' | 'office' | 'active'; ascending: boolean}>({field:'name', ascending:true})
   // When linked from the dashboard's dedup CTA (?dedup=1), default to
   // showing all statuses so flagged inactive rows aren't hidden.
-  const [showActive, setShowActive] = useState<'all' | 'active' | 'inactive'>(dedupOnly ? 'all' : 'active')
+  const [showActive, setShowActive] = useState<'all' | 'active' | 'inactive'>(dedupOnly ? 'all' : initialStatus)
   const [flaggedOnly, setFlaggedOnly] = useState(dedupOnly)
   const [pendingId, setPendingId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -77,13 +83,7 @@ export default function HrRosterClient({
 
   async function toggleActive(emp: HrRosterRow) {
     const next = !emp.active
-    if (next === false) {
-      const ok = window.confirm(
-        `Deactivate ${emp.name}? They'll be marked inactive. This does not delete the ` +
-          `record or change their signature/marketing presence.`,
-      )
-      if (!ok) return
-    }
+    if (!window.confirm(`${next ? 'Reactivate' : 'Deactivate'} ${emp.name}?`)) return
     setActionError(null)
     setPendingId(emp.id)
     try {
@@ -106,10 +106,16 @@ export default function HrRosterClient({
     }
   }
 
-  const depts = useMemo(() => {
-    const names = [...new Set(employees.map((e) => e.department).filter(Boolean))] as string[]
-    return names.sort()
-  }, [employees])
+  const depts = [...new Set(employees.map(e => group(e.department)))].sort()
+  const offices = [...new Set(employees.map(e => group(e.office)))].sort()
+  const statusCount = employees.filter(e => showActive === 'all' || e.active === (showActive === 'active')).length
+  function clearFilters() {
+    setQuery('')
+    setDeptFilter('all')
+    setOfficeFilter('all')
+    setFlaggedOnly(false)
+    setShowActive('all')
+  }
 
   const flaggedCount = useMemo(
     () => employees.filter((e) => e.needs_dedup_review).length,
@@ -122,7 +128,8 @@ export default function HrRosterClient({
       if (flaggedOnly && !e.needs_dedup_review) return false
       if (showActive === 'active'   && !e.active) return false
       if (showActive === 'inactive' &&  e.active) return false
-      if (deptFilter !== 'all' && e.department !== deptFilter) return false
+      if (deptFilter !== 'all' && group(e.department) !== deptFilter) return false
+      if (officeFilter !== 'all' && group(e.office) !== officeFilter) return false
       if (q && !e.name.toLowerCase().includes(q) &&
                !e.email.toLowerCase().includes(q) &&
                !e.title?.toLowerCase().includes(q) &&
@@ -130,7 +137,13 @@ export default function HrRosterClient({
                !e.department?.toLowerCase().includes(q)) return false
       return true
     })
-  }, [employees, query, deptFilter, showActive, flaggedOnly])
+      .sort((a,b) => {
+        const field = sort.field
+        const diff = field === 'active' ? Number(b.active) - Number(a.active) :
+          group(a[field]).localeCompare(group(b[field]))
+        return (sort.ascending ? diff : -diff) || a.name.localeCompare(b.name)
+      })
+  }, [employees, query, deptFilter, officeFilter, showActive, flaggedOnly, sort])
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pt-2 lg:pt-0">
@@ -140,7 +153,7 @@ export default function HrRosterClient({
         <div>
           <h1 className="text-2xl font-bold text-[#03374f]">HR Roster</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Showing {filtered.length} of {employees.length}
+            {filtered.length === statusCount ? statusCount : `${filtered.length} of ${statusCount}`} {showActive === 'all' ? 'employees' : showActive}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -205,7 +218,7 @@ export default function HrRosterClient({
       )}
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap gap-3">
+      <div className="sticky top-0 z-10 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap gap-3">
         {/* Search */}
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -230,6 +243,10 @@ export default function HrRosterClient({
           {depts.map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
 
+        <select aria-label="Office" value={officeFilter} onChange={e => setOfficeFilter(e.target.value)} className="h-9 rounded-xl border px-3 text-sm">
+          <option value="all">All Offices</option>
+          {offices.map(o => <option key={o}>{o}</option>)}
+        </select>
         {/* Status toggle */}
         <div className="flex rounded-xl border border-gray-200 overflow-hidden bg-gray-50">
           {(['all', 'active', 'inactive'] as const).map((s) => (
@@ -273,80 +290,34 @@ export default function HrRosterClient({
           <div className="py-16 text-center text-gray-400">
             <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
             <p className="text-sm">No employees match your filters.</p>
+            <button className="mt-3 text-sm underline text-[#03374f]" onClick={clearFilters}>Clear filters</button>
           </div>
         ) : (
-          <div className="divide-y divide-gray-50">
-            {filtered.map((emp) => (
-              <div
-                key={emp.id}
-                className="flex items-center gap-4 px-5 py-3.5"
-              >
-                {/* Name + title + dept + office (links to detail) */}
-                <Link
-                  href={`/admin/team/hr/${emp.id}`}
-                  className="flex items-center gap-4 flex-1 min-w-0 group"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#03374f] group-hover:text-[#f26b2b] transition-colors truncate flex items-center gap-2">
-                      {emp.name}
-                      {emp.needs_dedup_review && (
-                        <span
-                          title="Possible duplicate — flagged for HR review"
-                          className="inline-flex items-center gap-1 text-[10px] bg-amber-100 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded-full font-medium flex-shrink-0"
-                        >
-                          <AlertTriangle className="w-2.5 h-2.5" /> review
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-gray-400 truncate">{emp.title ?? '—'}</p>
-                  </div>
-
-                  {/* Department */}
-                  <span className="hidden sm:block text-xs text-gray-500 flex-shrink-0 w-32 truncate">
-                    {emp.department ?? '—'}
-                  </span>
-
-                  {/* Office */}
-                  <span className="hidden md:block text-xs text-gray-400 flex-shrink-0 w-36 truncate">
-                    {emp.office ?? '—'}
-                  </span>
-                </Link>
-
-                {/* Active status badge */}
-                <div className="flex items-center w-16 justify-end flex-shrink-0">
-                  {emp.active ? (
-                    <span className="text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-100 px-2 py-0.5 rounded-full font-medium">
-                      Active
-                    </span>
-                  ) : (
-                    <span className="text-[10px] bg-red-50 text-red-400 border border-red-100 px-2 py-0.5 rounded-full font-medium">
-                      Inactive
-                    </span>
-                  )}
-                </div>
-
-                {/* Deactivate / reactivate action */}
-                <button
-                  type="button"
-                  onClick={() => toggleActive(emp)}
-                  disabled={pendingId === emp.id}
-                  title={emp.active ? 'Deactivate' : 'Reactivate'}
-                  className={`w-8 h-8 inline-flex items-center justify-center rounded-lg border transition-colors flex-shrink-0 disabled:opacity-50 ${
-                    emp.active
-                      ? 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-500 hover:bg-red-50'
-                      : 'border-gray-200 text-gray-400 hover:border-emerald-200 hover:text-emerald-600 hover:bg-emerald-50'
-                  }`}
-                >
-                  {pendingId === emp.id ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : emp.active ? (
-                    <UserX className="w-3.5 h-3.5" />
-                  ) : (
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50"><tr>
+                {(['name','department','office','active'] as const).map(field =>
+                  <th key={field} scope="col" aria-sort={sort.field === field ? (sort.ascending ? 'ascending' : 'descending') : 'none'} className="px-4 py-3">
+                    <button className="capitalize" onClick={() => setSort({field, ascending: field !== sort.field || !sort.ascending})}>
+                      {field === 'active' ? 'Status' : field} {sort.field === field && (sort.ascending ? '↑' : '↓')}
+                    </button>
+                  </th>)}
+                <th scope="col"><span className="sr-only">Actions</span></th>
+              </tr></thead>
+              <tbody className="divide-y">{filtered.map(emp => <tr key={emp.id}>
+                <td className="px-4 py-3"><Link href={`/admin/team/hr/${emp.id}`} className="font-semibold text-[#03374f] hover:underline">{emp.name}</Link>
+                  {emp.needs_dedup_review && <span className="ml-2 text-xs text-amber-700">Review</span>}
+                  <div className="text-xs text-gray-500">{emp.title}</div>
+                </td>
+                <td className="px-4">{emp.department || '—'}</td>
+                <td className="px-4">{emp.office || '—'}</td>
+                <td className="px-4">{emp.active ? 'Active' : 'Inactive'}</td>
+                <td className="px-4"><DropdownMenu>
+                  <DropdownMenuTrigger asChild><button disabled={pendingId !== null} aria-label={`More actions for ${emp.name}`} className="rounded border px-2 py-1">More</button></DropdownMenuTrigger>
+                  <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => void toggleActive(emp)}>{emp.active ? 'Deactivate' : 'Reactivate'}</DropdownMenuItem></DropdownMenuContent>
+                </DropdownMenu></td>
+              </tr>)}</tbody>
+            </table>
           </div>
         )}
       </div>
