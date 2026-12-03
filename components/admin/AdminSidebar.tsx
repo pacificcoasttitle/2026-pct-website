@@ -76,6 +76,8 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/team/hr/dashboard',             label: 'HR Dashboard',     icon: LayoutDashboard, group: 'hr-tools' },
       { href: '/admin/team/hr',                       label: 'HR Roster',        icon: IdCard,          group: 'hr-tools' },
       { href: '/admin/team/hr/onboarding',            label: 'Onboarding',       icon: ClipboardList,   group: 'hr-tools' },
+      { href: '/admin/team/hr/employee-email', label: 'Employee Email', icon: Mail, group: 'hr-tools', hideForRoles: ['manager'] },
+      { href: '/admin/team/hr/personnel-files', label: 'Personnel Files', icon: ClipboardCheck, group: 'hr-tools', hideForRoles: ['manager'] },
     ],
   },
   {

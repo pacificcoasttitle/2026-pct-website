@@ -90,6 +90,7 @@ export default async function HrEmployeeDetailPage({
           )}
         </div>
         {employee.title && <p className="text-gray-500 text-sm mt-1">{employee.title}</p>}
+        {notesShowsAllAuthors && <Link className="inline-block mt-3 text-sm underline" href={`/admin/team/hr/personnel-files?employee=${employee.id}`}>Personnel files</Link>}
       </div>
 
       {/* Dedup note (HR context) */}

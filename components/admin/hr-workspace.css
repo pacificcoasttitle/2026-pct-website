@@ -1,0 +1,102 @@
+.hr-desk {
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  color: #183b4b;
+}
+.hr-desk h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+.hr-desk h2 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  margin-bottom: 0.65rem;
+}
+.hr-desk section,
+.hr-desk article {
+  background: white;
+  border: 1px solid #d9e2e5;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.hr-desk label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+.hr-desk input:not([type='checkbox']),
+.hr-desk textarea,
+.hr-desk select {
+  width: 100%;
+  border: 1px solid #b4c2c8;
+  background: white;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  font-weight: 400;
+  color: #182c35;
+}
+.hr-desk button {
+  border: 1px solid #a6b7bf;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: white;
+  font-weight: 550;
+}
+.hr-desk button.primary {
+  background: #03374f;
+  color: white;
+}
+.hr-desk button:disabled {
+  opacity: 0.5;
+}
+.hr-desk .controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.hr-desk form,
+.hr-desk .stack {
+  display: grid;
+  gap: 0.85rem;
+}
+.hr-desk .copy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hr-desk small {
+  color: #47606b;
+}
+@media print {
+  body:has(.hr-print-sheet) *:has(.hr-print-sheet) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:has(.hr-print-sheet)
+    *:not(:has(.hr-print-sheet)):not(.hr-print-sheet):not(.hr-print-sheet *) {
+    display: none !important;
+  }
+  .hr-print-sheet {
+    width: 100%;
+    border: 0 !important;
+    color: black;
+    background: white;
+  }
+  .hr-print-sheet button,
+  .hr-print-sheet .screen-only {
+    display: none !important;
+  }
+  .hr-print-sheet h2,
+  .hr-print-sheet h3 {
+    break-after: avoid;
+  }
+}
