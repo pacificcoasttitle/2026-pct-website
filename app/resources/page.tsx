@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { Suspense, useState, useMemo } from "react"
+import { useSearchParams } from "next/navigation"
+import { searchResourceCatalog } from "@/lib/resource-search"
 import Navigation from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
@@ -32,23 +34,22 @@ const categoryIcons: Record<string, typeof Calculator> = {
 }
 
 export default function ResourcesPage() {
-  const [searchQuery, setSearchQuery] = useState("")
+  return <Suspense fallback={<ResourceDirectory initialQuery="" />}><SearchEntry /></Suspense>
+}
+
+function SearchEntry() {
+  const query = useSearchParams()?.get("q") || ""
+  return <ResourceDirectory key={query} initialQuery={query} />
+}
+
+function ResourceDirectory({ initialQuery }: { initialQuery: string }) {
+  const [searchQuery, setSearchQuery] = useState(initialQuery)
   const [activeFilter, setActiveFilter] = useState<string | null>(null)
 
   // Filter resources based on search query and category filter
   const filteredCategories = useMemo(() => {
-    return resourceCategories
-      .filter((category) => !activeFilter || category.id === activeFilter)
-      .map((category) => ({
-        ...category,
-        items: category.items.filter(
-          (item) =>
-            !searchQuery ||
-            item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            item.description.toLowerCase().includes(searchQuery.toLowerCase())
-        ),
-      }))
-      .filter((category) => category.items.length > 0)
+    if (searchQuery.trim()) return searchResourceCatalog(searchQuery, activeFilter)
+    return resourceCategories.filter(category => !activeFilter || category.id === activeFilter)
   }, [searchQuery, activeFilter])
 
   // Count total results
@@ -72,13 +73,15 @@ export default function ResourcesPage() {
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search for calculators, forms, tools..."
+              aria-label="Search resources"
+              placeholder="Search forms, flyers, fees, calculators and more..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-14 pr-14 py-4 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-lg text-gray-900 placeholder:text-gray-400"
             />
             {searchQuery && (
               <button
+                aria-label="Clear search"
                 onClick={() => setSearchQuery("")}
                 className="absolute right-5 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-full transition-colors"
               >
@@ -160,7 +163,7 @@ export default function ResourcesPage() {
         <div className="bg-gray-50 border-b border-gray-100 py-4">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between">
-              <p className="text-gray-600">
+              <p role="status" className="text-gray-600">
                 Showing <span className="font-semibold text-gray-900">{totalResults}</span> results
                 {searchQuery && (
                   <span>
@@ -262,13 +265,13 @@ export default function ResourcesPage() {
                           )
 
                           return item.isExternal ? (
-                            <li key={item.title}>
+                            <li key={item.href + item.title}>
                               <a href={item.href} target="_blank" rel="noopener noreferrer">
                                 {linkContent}
                               </a>
                             </li>
                           ) : (
-                            <li key={item.title}>
+                            <li key={item.href + item.title}>
                               <Link href={item.href}>{linkContent}</Link>
                             </li>
                           )

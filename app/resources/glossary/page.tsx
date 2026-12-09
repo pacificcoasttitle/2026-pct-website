@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo, useRef, useEffect } from "react"
+import { resourceAnchor } from "@/lib/resource-anchor"
 import Navigation from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
@@ -175,6 +176,7 @@ export default function GlossaryPage() {
                       {groupedTerms[letter].map((item, index) => (
                         <div
                           key={index}
+                          id={resourceAnchor(item.term)} style={{ scrollMarginTop: "7rem" }}
                           className="bg-gray-50 rounded-xl p-5 hover:bg-gray-100/70 transition-colors"
                         >
                           <h3 className="text-lg font-semibold text-secondary mb-2">{item.term}</h3>

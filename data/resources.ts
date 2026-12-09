@@ -136,6 +136,12 @@ export const resourceCategories: ResourceCategory[] = [
     icon: DollarSign,
     items: [
       {
+        title: "Utilities Directory",
+        description: "Find city utilities, county recorder offices and tax assessor links",
+        href: "/utilities",
+        isExternal: false,
+      },
+      {
         title: "Recording Fees",
         description: "Fee tables by California county",
         href: "/resources/recording-fees",
@@ -210,6 +216,27 @@ export const resourceCategories: ResourceCategory[] = [
         href: "/resources/training",
         isExternal: false,
       },
+    ],
+  },
+  {
+    id: "education",
+    title: "Education",
+    description: "Title and escrow fundamentals",
+    icon: GraduationCap,
+    items: [
+      { title: "What Is Title Insurance?", description: "Introduction to title insurance", href: "/learn/what-is-title-insurance", isExternal: false },
+      { title: "What Is Escrow?", description: "Learn how escrow works", href: "/learn/what-is-escrow", isExternal: false },
+      { title: "Life of a Title Search", description: "Follow the title search process", href: "/learn/life-of-title-search", isExternal: false },
+    ],
+  },
+  {
+    id: "calendars",
+    title: "Calendars",
+    description: "Recording holidays and rescission dates",
+    icon: Calendar,
+    items: [
+      { title: "Recorders Holiday Calendar", description: "County recorder office closures and holidays", href: "/notices/recorders-calendar", isExternal: false },
+      { title: "Rescission Calendar", description: "Look up right of rescission dates", href: "/notices/rescission-calendar", isExternal: false },
     ],
   },
 ]

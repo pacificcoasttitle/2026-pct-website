@@ -141,14 +141,15 @@ export default function AgentResourcesPage() {
             </p>
 
             {/* Search Bar */}
-            <div className="relative max-w-xl mx-auto">
+            <form action="/resources" role="search" className="relative max-w-xl mx-auto">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
-                type="text"
+                type="search" name="q" aria-label="Search resources"
                 placeholder="Search resources..."
-                className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-lg"
+                className="w-full pl-12 pr-24 py-4 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-lg"
               />
-            </div>
+              <button className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg bg-primary px-3 py-2 text-white">Search</button>
+            </form>
           </div>
         </div>
       </section>

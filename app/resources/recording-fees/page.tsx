@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import { resourceAnchor } from "@/lib/resource-anchor"
 import Navigation from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
@@ -124,6 +125,7 @@ export default function RecordingFeesPage() {
                 {filteredAndSortedFees.map((fee, index) => (
                   <tr 
                     key={fee.county}
+                    id={resourceAnchor(fee.county)} style={{ scrollMarginTop: "7rem" }}
                     className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
                       index % 2 === 0 ? "bg-white" : "bg-gray-50/50"
                     }`}

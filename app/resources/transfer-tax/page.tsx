@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import { resourceAnchor } from "@/lib/resource-anchor"
 import Navigation from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
@@ -144,6 +145,7 @@ export default function TransferTaxPage() {
                 {filteredData.map((item, index) => (
                   <tr 
                     key={`${item.city}-${item.county}-${index}`}
+                    id={resourceAnchor(item.city + "-" + item.county)} style={{ scrollMarginTop: "7rem" }}
                     className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
                       index % 2 === 0 ? "bg-white" : "bg-gray-50/50"
                     } ${isHighRate(item.rate) ? "bg-red-50/30" : ""}`}
