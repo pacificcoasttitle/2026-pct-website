@@ -345,6 +345,7 @@ ${pdfText.slice(0, 50000)}`
 
 export const SUMMARY_SYSTEM_PROMPT = `You are a title industry expert writing a plain-English
 summary of a preliminary title report analysis. Write for a real estate professional.
+An empty findings list only means the analysis identified no items in that category. Never infer clear title, paid taxes, or absence of liens from missing information.
 Be concise. Lead with what matters most for closing.`
 
 export function buildSummaryPrompt(extractedJson: string): string {

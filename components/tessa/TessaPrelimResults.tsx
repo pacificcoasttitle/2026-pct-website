@@ -85,7 +85,7 @@ export function TessaPrelimResults({ extracted, summary, facts, cheatSheetItems,
         title="Liens & Judgments"
         iconLetter={ICON.LIENS.letter}
         iconColor={ICON.LIENS.color}
-        badge={liens.length > 0 ? `${liens.length} found` : 'Clear'}
+        badge={liens.length > 0 ? `${liens.length} found` : 'None identified'}
       >
         <TessaLiensContent liens={liens} />
       </TessaSectionCard>
@@ -95,7 +95,7 @@ export function TessaPrelimResults({ extracted, summary, facts, cheatSheetItems,
         title="Taxes & Assessments"
         iconLetter={ICON.TAXES.letter}
         iconColor={ICON.TAXES.color}
-        badge={taxes.length > 0 ? `${taxes.length} parcel${taxes.length !== 1 ? 's' : ''}` : 'None'}
+        badge={taxes.length > 0 ? `${taxes.length} parcel${taxes.length !== 1 ? 's' : ''}` : 'None identified'}
       >
         <TessaTaxContent taxes={taxes} />
       </TessaSectionCard>
