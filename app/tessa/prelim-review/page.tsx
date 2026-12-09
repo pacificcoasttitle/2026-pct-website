@@ -177,9 +177,6 @@ export default function TessaPrelimReviewPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-gray-100">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">Analysis Complete</h2>
-                <p className="text-sm text-gray-500">
-                  {facts?.requirements?.length ?? 0} requirements found
-                </p>
               </div>
 
             </div>

@@ -86,7 +86,6 @@ const resources = [
     description: "In-depth guide for commercial transactions",
     downloads: [
       { label: "PDF", href: "https://documents.pct.com/industry-documents/commercialguide.pdf" },
-      { label: "Digital Book", href: "http://flipbooks.pct.com/pct-commercial-guidebook.html" },
     ],
   },
   {

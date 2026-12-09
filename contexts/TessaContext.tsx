@@ -41,7 +41,7 @@ export function TessaProvider({ children }: { children: ReactNode }) {
 
   // ── Auth state ──────────────────────────────────────────────
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [authChecked, setAuthChecked] = useState(false)
+  const initialAuth = useRef<Promise<boolean> | null>(null)
   const [showPasswordGate, setShowPasswordGate] = useState(false)
   const [accessCode, setAccessCode] = useState('')
   const [authError, setAuthError] = useState('')
@@ -50,13 +50,13 @@ export function TessaProvider({ children }: { children: ReactNode }) {
   const codeInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    fetch('/api/tessa/status')
+    initialAuth.current = fetch('/api/tessa/status')
       .then((r) => r.json())
       .then((data) => {
         setIsAuthenticated(data.authenticated === true)
-        setAuthChecked(true)
+        return data.authenticated === true
       })
-      .catch(() => setAuthChecked(true))
+      .catch(() => false)
   }, [])
 
   // Auto-focus the code input when the gate opens
@@ -68,8 +68,8 @@ export function TessaProvider({ children }: { children: ReactNode }) {
 
   // ── Auth helpers ────────────────────────────────────────────
 
-  const requireAuth = useCallback((): Promise<boolean> => {
-    if (isAuthenticated) return Promise.resolve(true)
+  const requireAuth = useCallback(async (): Promise<boolean> => {
+    if (isAuthenticated || await initialAuth.current) return true
 
     return new Promise((resolve) => {
       authResolveRef.current = resolve
