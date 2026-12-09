@@ -113,7 +113,7 @@ export default function HrEmployeeNewForm({ departments, offices }: Props) {
         <h1 className="text-2xl font-bold text-[#03374f]">Add Employee</h1>
         <p className="text-gray-500 text-sm mt-1">
           {isSalesRep
-            ? 'Creates an HR roster record and a draft Sales profile (not public until Sales adds photo/bio/SMS code and publishes). Does not start onboarding — use the Onboarding screen for that.'
+            ? 'Creates an HR roster record and a draft Sales profile (unpublished until Sales publishes it). Does not start onboarding — use the Onboarding screen for that.'
             : 'Creates a canonical HR roster record only. It does not start onboarding, send an invite, or create a Sales profile. To onboard someone, use the Onboarding screen.'}
         </p>
       </div>
@@ -133,7 +133,7 @@ export default function HrEmployeeNewForm({ departments, offices }: Props) {
               <div className="mt-0.5 text-emerald-700/80">
                 {createdEmployee?.onboarding_type === 'sales_rep' ? (
                   <>
-                    A draft Sales profile was created. Finish photo, bio, and SMS code on the Sales side, then publish when ready. Start onboarding from the Onboarding screen when you&apos;re ready.
+                    A draft Sales profile was created. Add the headshot in HR, then finish the bio and SMS code in Sales before publishing. Start onboarding from the Onboarding screen when you&apos;re ready.
                   </>
                 ) : (
                   <>
@@ -149,7 +149,7 @@ export default function HrEmployeeNewForm({ departments, offices }: Props) {
                 href={`/admin/team/employees/${createdEmployee.vcard_slug}`}
                 className="inline-flex h-9 items-center rounded-lg bg-[#f26b2b] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#d85c1f]"
               >
-                Open Sales profile to add photo, bio, SMS code, and publish →
+                Open Sales profile to add bio, SMS code, and publish →
               </Link>
             )}
             {createdEmployee && (
@@ -176,37 +176,37 @@ export default function HrEmployeeNewForm({ departments, offices }: Props) {
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>First name *</label>
-            <input className={INPUT} value={form.first_name} onChange={(e) => set('first_name', e.target.value)} />
+            <label htmlFor="hr-new-first-name" className={LABEL}>First name *</label>
+            <input id="hr-new-first-name" className={INPUT} value={form.first_name} onChange={(e) => set('first_name', e.target.value)} />
           </div>
           <div>
-            <label className={LABEL}>Last name *</label>
-            <input className={INPUT} value={form.last_name} onChange={(e) => set('last_name', e.target.value)} />
+            <label htmlFor="hr-new-last-name" className={LABEL}>Last name *</label>
+            <input id="hr-new-last-name" className={INPUT} value={form.last_name} onChange={(e) => set('last_name', e.target.value)} />
           </div>
         </div>
 
         <div>
-          <label className={LABEL}>Full legal name</label>
-          <input className={INPUT} value={form.full_legal_name} onChange={(e) => set('full_legal_name', e.target.value)} placeholder="If different from above" />
+          <label htmlFor="hr-new-full-legal-name" className={LABEL}>Full legal name</label>
+          <input id="hr-new-full-legal-name" className={INPUT} value={form.full_legal_name} onChange={(e) => set('full_legal_name', e.target.value)} placeholder="If different from above" />
         </div>
 
         <div>
-          <label className={LABEL}>Proposed PCT email *</label>
-          <input type="email" className={INPUT} value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="name@pct.com" />
+          <label htmlFor="hr-new-proposed-pct-email" className={LABEL}>Proposed PCT email *</label>
+          <input id="hr-new-proposed-pct-email" type="email" className={INPUT} value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="name@pct.com" />
           <p className="text-xs text-gray-400 mt-1.5">
             The employee&rsquo;s Pacific Coast Title work email (shown to them read-only during onboarding). Distinct from any personal email they provide.
           </p>
         </div>
 
         <div>
-          <label className={LABEL}>Title</label>
-          <input className={INPUT} value={form.title} onChange={(e) => set('title', e.target.value)} />
+          <label htmlFor="hr-new-title" className={LABEL}>Title</label>
+          <input id="hr-new-title" className={INPUT} value={form.title} onChange={(e) => set('title', e.target.value)} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>Department</label>
-            <input
+            <label htmlFor="hr-new-department" className={LABEL}>Department</label>
+            <input id="hr-new-department"
               className={INPUT}
               list="hr-departments"
               value={form.department}
@@ -218,8 +218,8 @@ export default function HrEmployeeNewForm({ departments, offices }: Props) {
             </datalist>
           </div>
           <div>
-            <label className={LABEL}>Office</label>
-            <input
+            <label htmlFor="hr-new-office" className={LABEL}>Office</label>
+            <input id="hr-new-office"
               className={INPUT}
               list="hr-offices"
               value={form.office}
@@ -255,19 +255,19 @@ export default function HrEmployeeNewForm({ departments, offices }: Props) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>Mobile</label>
-            <PhoneInput className={INPUT} value={form.mobile} onChange={(v) => set('mobile', v)} />
+            <label htmlFor="hr-new-mobile" className={LABEL}>Mobile</label>
+            <PhoneInput id="hr-new-mobile" className={INPUT} value={form.mobile} onChange={(v) => set('mobile', v)} />
           </div>
           <div>
-            <label className={LABEL}>Office phone</label>
-            <PhoneInput className={INPUT} value={form.office_phone} onChange={(v) => set('office_phone', v)} />
+            <label htmlFor="hr-new-office-phone" className={LABEL}>Office phone</label>
+            <PhoneInput id="hr-new-office-phone" className={INPUT} value={form.office_phone} onChange={(v) => set('office_phone', v)} />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={LABEL}>Start date</label>
-            <input type="date" className={INPUT} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} />
+            <label htmlFor="hr-new-start-date" className={LABEL}>Start date</label>
+            <input id="hr-new-start-date" type="date" className={INPUT} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} />
             <p className="text-xs text-gray-400 mt-1.5">
               Optional. Carries into the onboarding wizard when you invite this person.
             </p>

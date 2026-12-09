@@ -9,6 +9,10 @@ type Props = {
   employees: Awaited<ReturnType<typeof personnelRoster>>
   history: Awaited<ReturnType<typeof staffMessages>>
 }
+function addressCount(count: number) {
+  return count + (count === 1 ? ' address' : ' addresses')
+}
+
 export default function EmployeeEmail({ employees, history }: Props) {
   const router = useRouter()
   const [purpose, setPurpose] = useState('Memo')
@@ -69,7 +73,7 @@ export default function EmployeeEmail({ employees, history }: Props) {
           result.state === 'Scheduled'
             ? 'Email scheduled for ' + new Date(scheduled).toLocaleString() + '.'
             : accepted
-              ? 'Email accepted for delivery to ' + (result.count ?? count) + ' addresses.'
+              ? 'Email accepted for delivery to ' + addressCount(result.count ?? count) + '.'
               : 'Delivery status: ' +
                 result.state +
                 '. Check delivery history before trying again.',
@@ -156,7 +160,7 @@ export default function EmployeeEmail({ employees, history }: Props) {
             <p className="copy">{body}</p>
           </article>
           <details open>
-            <summary>Recipients ({count} addresses)</summary>
+            <summary>Recipients ({addressCount(count)})</summary>
             <ul>
               {audience.map((p) => (
                 <li key={p.id}>
@@ -177,7 +181,7 @@ export default function EmployeeEmail({ employees, history }: Props) {
                   ' · ' +
                   count +
                   ' addresses'
-                : 'Send to ' + count + ' addresses'}
+                : 'Send to ' + addressCount(count)}
             </button>
           </div>
         </section>
@@ -243,7 +247,7 @@ export default function EmployeeEmail({ employees, history }: Props) {
             </label>
           </section>
           <section className="stack">
-            <h2>Recipients ({count} addresses selected)</h2>
+            <h2>Recipients ({addressCount(count)} selected)</h2>
             <label>
               Find active employees
               <input
@@ -314,7 +318,7 @@ export default function EmployeeEmail({ employees, history }: Props) {
               <button disabled={busy} onClick={() => setHistoryId(h.id)}>
                 {h.subject}
               </button>{' '}
-              · {h.scheduled || h.date} PT · {h.count} addresses · {h.state}
+              · {h.scheduled || h.date} PT · {addressCount(h.count)} · {h.state}
             </p>
           ))
         ) : (
