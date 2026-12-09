@@ -22,7 +22,8 @@ const federalHolidays2026 = [
   "Martin Luther King Jr. Day (January 19)",
   "Presidents' Day (February 16)",
   "Memorial Day (May 25)",
-  "Independence Day (July 4 - observed July 3)",
+  "Juneteenth (June 19)",
+  "Independence Day (July 4)",
   "Labor Day (September 7)",
   "Indigenous Peoples' Day (October 12)",
   "Veterans Day (November 11)",
@@ -195,7 +196,7 @@ export default function RescissionCalendarPage() {
               2026 Federal Holidays
             </h2>
             <p className="text-lg text-gray-600 mb-6">
-              The following federal holidays are <strong>excluded</strong> from the rescission period calculation:
+              The following federal holidays are <strong>excluded</strong> from the rescission period. Friday, July 3 counts as a business day under the rescission rule. See the <a className="underline" href="https://www.consumerfinance.gov/rules-policy/regulations/1026/2/">CFPB interpretation of business day</a>.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3">
