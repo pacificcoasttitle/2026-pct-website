@@ -210,30 +210,6 @@ export default function RescissionCalendarPage() {
         </div>
       </section>
 
-      {/* Download Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center">
-            <CalendarDays className="w-12 h-12 text-primary mx-auto mb-6" />
-            <h2 className="text-2xl font-bold text-secondary mb-4">
-              Download 2026 Rescission Calendar
-            </h2>
-            <p className="text-gray-600 mb-8">
-              Get a printable PDF calendar with rescission period calculations for 2026.
-            </p>
-            <a
-              href="https://documents.pct.com/assets/downloads/calendars/2026-rescission-calendar.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors shadow-lg"
-            >
-              <Download className="w-5 h-5" />
-              Download 2026 Rescission Calendar (PDF)
-            </a>
-          </div>
-        </div>
-      </section>
-
       {/* Contact CTA */}
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">

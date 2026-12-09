@@ -126,14 +126,14 @@ export function usePrelimAnalysis() {
       }))
       startTimer(EXTRACTION_STEPS)
 
-      const { buildExtractionPrompt, EXTRACTION_SYSTEM_PROMPT } = await import(
+      const { buildExtractionPrompt } = await import(
         '@/lib/tessa/tessa-prompts'
       )
       const { callTessaExtract } = await import('@/lib/tessa/tessa-api')
 
       const factsJson = JSON.stringify(facts, null, 2)
       const extractionPrompt = buildExtractionPrompt(pdfText, factsJson)
-      const rawExtraction = await callTessaExtract(EXTRACTION_SYSTEM_PROMPT, extractionPrompt)
+      const rawExtraction = await callTessaExtract(extractionPrompt)
 
       stopTimer()
 
@@ -171,13 +171,13 @@ export function usePrelimAnalysis() {
       }))
       startTimer(SUMMARY_STEPS)
 
-      const { buildSummaryPrompt, SUMMARY_SYSTEM_PROMPT } = await import(
+      const { buildSummaryPrompt } = await import(
         '@/lib/tessa/tessa-prompts'
       )
       const { callTessaSummarize } = await import('@/lib/tessa/tessa-api')
 
       const summaryPrompt = buildSummaryPrompt(JSON.stringify(extracted, null, 2))
-      const summary = await callTessaSummarize(SUMMARY_SYSTEM_PROMPT, summaryPrompt)
+      const summary = await callTessaSummarize(summaryPrompt)
 
       stopTimer()
 

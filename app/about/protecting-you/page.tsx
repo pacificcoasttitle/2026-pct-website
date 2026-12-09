@@ -184,7 +184,7 @@ export default function ProtectingYouPage() {
               variant="outline"
               className="bg-white hover:bg-white/90 text-primary border-white"
             >
-              <Link href="/title-services">Explore Services</Link>
+              <Link href="/services/title">Explore Services</Link>
             </Button>
           </div>
         </div>

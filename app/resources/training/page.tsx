@@ -7,90 +7,18 @@ import { PageHero } from "@/components/page-hero"
 import Link from "next/link"
 import { ChevronRight, Play, ExternalLink, Video } from "lucide-react"
 
-type FilterType = "all" | "titlepro247" | "toolbox" | "general"
+type FilterType = "all" | "titlepro247" | "toolbox"
 
 const trainingVideos = [
-  {
-    id: "1",
-    title: "Getting Started with TitlePro 247",
-    description: "Learn how to navigate the TitlePro 247 platform and place your first order.",
-    thumbnail: "/training/titlepro-getting-started.jpg",
-    duration: "5:32",
-    category: "titlepro247" as const,
-    youtubeId: "example1",
-  },
-  {
-    id: "2",
-    title: "How to Order a Title Search",
-    description: "Step-by-step guide to ordering a title search through our online portal.",
-    thumbnail: "/training/order-title-search.jpg",
-    duration: "4:15",
-    category: "titlepro247" as const,
-    youtubeId: "example2",
-  },
-  {
-    id: "3",
-    title: "Using the PCT Title Toolbox",
-    description: "Overview of all the tools available in the PCT Title Toolbox.",
-    thumbnail: "/training/toolbox-overview.jpg",
-    duration: "8:45",
-    category: "toolbox" as const,
-    youtubeId: "example3",
-  },
-  {
-    id: "4",
-    title: "Rate Calculator Tutorial",
-    description: "How to use our rate calculator to provide accurate estimates to your clients.",
-    thumbnail: "/training/rate-calculator.jpg",
-    duration: "3:20",
-    category: "toolbox" as const,
-    youtubeId: "example4",
-  },
-  {
-    id: "5",
-    title: "Tracking Your Orders",
-    description: "Learn how to track order status and get real-time updates.",
-    thumbnail: "/training/track-orders.jpg",
-    duration: "4:50",
-    category: "titlepro247" as const,
-    youtubeId: "example5",
-  },
-  {
-    id: "6",
-    title: "Understanding Your Prelim Report",
-    description: "A guide to reading and understanding preliminary title reports.",
-    thumbnail: "/training/prelim-report.jpg",
-    duration: "12:30",
-    category: "general" as const,
-    youtubeId: "example6",
-  },
-  {
-    id: "7",
-    title: "Document Upload & Management",
-    description: "How to upload and manage documents in your TitlePro 247 account.",
-    thumbnail: "/training/document-management.jpg",
-    duration: "6:15",
-    category: "titlepro247" as const,
-    youtubeId: "example7",
-  },
-  {
-    id: "8",
-    title: "Setting Up Email Notifications",
-    description: "Configure your notification preferences to stay updated on your orders.",
-    thumbnail: "/training/notifications.jpg",
-    duration: "3:45",
-    category: "titlepro247" as const,
-    youtubeId: "example8",
-  },
-  {
-    id: "9",
-    title: "Prop 19 Calculator Demo",
-    description: "Learn how to use the Prop 19 calculator to help clients understand tax benefits.",
-    thumbnail: "/training/prop19-demo.jpg",
-    duration: "7:20",
-    category: "toolbox" as const,
-    youtubeId: "example9",
-  },
+  { title: "Property Profiles", id: "ICczHNfT7cA", category: "toolbox" as const },
+  { title: "Empty Nesters", id: "jLfxJDDpqag", category: "toolbox" as const },
+  { title: "Next Sellers", id: "-aN5kBBKgFU", category: "toolbox" as const },
+  { title: "Absentee Farm", id: "QpDDwtAFog0", category: "toolbox" as const },
+  { title: "Custom Farm", id: "7Tf_ZsdMCso", category: "toolbox" as const },
+  { title: "Stats Section", id: "MDc4Cx_GXG0", category: "toolbox" as const },
+  { title: "Creating a Property Profile", id: "-tPUi63aqVY", category: "titlepro247" as const },
+  { title: "Retrieving a Document", id: "JPabv-bgZkg", category: "titlepro247" as const },
+  { title: "Finding Previous Orders", id: "_GUQFRXXYEU", category: "titlepro247" as const },
 ]
 
 export default function TrainingPage() {
@@ -104,7 +32,6 @@ export default function TrainingPage() {
     all: "All Videos",
     titlepro247: "TitlePro 247",
     toolbox: "PCT Toolbox",
-    general: "General",
   }
 
   return (
@@ -143,7 +70,9 @@ export default function TrainingPage() {
         <div className="container mx-auto px-4">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredVideos.map((video) => (
-              <div
+              <a
+                id={video.title.toLowerCase().replaceAll(" ", "-")}
+                href={`https://www.youtube.com/watch?v=${video.id}`}
                 key={video.id}
                 className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all group"
               >
@@ -157,10 +86,6 @@ export default function TrainingPage() {
                       <Play className="w-6 h-6 text-white ml-1" />
                     </div>
                   </div>
-                  {/* Duration Badge */}
-                  <span className="absolute bottom-2 right-2 bg-black/75 text-white text-xs px-2 py-1 rounded">
-                    {video.duration}
-                  </span>
                   {/* Category Badge */}
                   <span className={`absolute top-2 left-2 text-xs px-2 py-1 rounded font-medium ${
                     video.category === "titlepro247"
@@ -178,9 +103,9 @@ export default function TrainingPage() {
                   <h3 className="font-semibold text-secondary mb-2 group-hover:text-primary transition-colors">
                     {video.title}
                   </h3>
-                  <p className="text-sm text-gray-600 line-clamp-2">{video.description}</p>
+                  <span className="text-sm text-primary">Watch tutorial</span>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
 

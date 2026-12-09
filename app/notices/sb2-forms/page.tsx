@@ -25,24 +25,6 @@ const sb2Exemptions = [
   "Certain other exemptions as defined by statute",
 ]
 
-const forms = [
-  {
-    title: "SB2 Fee Exemption Declaration",
-    description: "Declaration of exemption from the SB2 recording fee. Use this form when your document qualifies for an exemption.",
-    href: "https://documents.pct.com/assets/downloads/forms/sb2-exemption-declaration.pdf",
-  },
-  {
-    title: "SB2 Fee Payment Form",
-    description: "Standard form for documenting SB2 fee payment when recording documents.",
-    href: "https://documents.pct.com/assets/downloads/forms/sb2-fee-payment-form.pdf",
-  },
-  {
-    title: "SB2 Affordable Housing Exemption",
-    description: "Special exemption form for documents related to affordable housing transactions.",
-    href: "https://documents.pct.com/assets/downloads/forms/sb2-affordable-housing-exemption.pdf",
-  },
-]
-
 export default function SB2FormsPage() {
   return (
     <>
@@ -139,33 +121,9 @@ export default function SB2FormsPage() {
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-bold text-secondary mb-8">Download SB2 Forms</h2>
 
-            <div className="space-y-4">
-              {forms.map((form, index) => (
-                <a
-                  key={index}
-                  href={form.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between bg-white border border-gray-100 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-primary/30 transition-all"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary transition-colors">
-                      <FileText className="w-6 h-6 text-primary group-hover:text-white transition-colors" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-secondary group-hover:text-primary transition-colors">
-                        {form.title}
-                      </h3>
-                      <p className="text-gray-600 mt-1">{form.description}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-primary ml-4">
-                    <Download className="w-5 h-5" />
-                    <span className="font-medium hidden sm:inline">PDF</span>
-                  </div>
-                </a>
-              ))}
-            </div>
+            <a href="https://documents.pct.com/sb2-forms.html" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white">
+              Find your county’s SB2 recording cover page <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
         </div>
       </section>

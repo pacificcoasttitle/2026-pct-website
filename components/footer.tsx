@@ -63,7 +63,7 @@ export function Footer() {
             <div className="flex gap-2">
               {[
                 { Icon: Facebook,  href: "https://www.facebook.com/pacificcoasttitle" },
-                { Icon: Twitter,   href: "https://twitter.com/pacificcoasttitle" },
+                { Icon: Twitter,   href: "https://x.com/mypct" },
                 { Icon: Linkedin,  href: "https://www.linkedin.com/company/pacific-coast-title" },
                 { Icon: Instagram, href: "https://www.instagram.com/pacificcoasttitle" },
               ].map(({ Icon, href }) => (

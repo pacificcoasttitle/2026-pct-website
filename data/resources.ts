@@ -426,7 +426,6 @@ export const booklets = [
     description: "Understanding the documents involved in a real estate transaction",
     downloads: [
       { label: "PDF", href: "https://documents.pct.com/industry-documents/Introduction-TitleDocuments-WebVersion.pdf" },
-      { label: "Digital Book", href: "http://flipbooks.pct.com/introduction-to-documents-ftmsb35jv.html" },
     ],
     image: "/booklet-titledocs.jpg",
   },
@@ -436,7 +435,6 @@ export const booklets = [
     description: "A guide to understanding and interpreting preliminary title reports",
     downloads: [
       { label: "PDF", href: "https://documents.pct.com/industry-documents/pctReadPrelim.pdf" },
-      { label: "Digital Book", href: "http://flipbooks.pct.com/pctreadprelim.html" },
     ],
     image: "/booklet-prelim.jpg",
   },
@@ -446,7 +444,6 @@ export const booklets = [
     description: "Title and escrow essentials for commercial real estate transactions",
     downloads: [
       { label: "PDF", href: "https://documents.pct.com/industry-documents/commercialguide.pdf" },
-      { label: "Digital Book", href: "http://flipbooks.pct.com/pct-commercial-guidebook.html" },
     ],
     image: "/booklet-commercial.jpg",
   },

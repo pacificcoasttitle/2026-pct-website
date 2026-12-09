@@ -20,7 +20,9 @@ export function marketingAiFailureResponse(error: unknown) {
 
 type Options = {
   apiKey: string
-  messages: Array<{ role: 'system' | 'user'; content: string }>
+  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+  temperature?: number
+  json?: boolean
   maxTokens: number
 }
 type Dependencies = { fetch?: typeof fetch; sleep?: (ms: number) => Promise<void>; timeoutMs?: number }
@@ -50,7 +52,7 @@ export async function generateMarketingCopy(options: Options, deps: Dependencies
       const response = await request('https://api.openai.com/v1/chat/completions', {
         method: 'POST', cache: 'no-store', signal: controller.signal,
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'X-Client-Request-Id': reference },
-        body: JSON.stringify({ model: MARKETING_AI_MODEL, messages: options.messages, temperature: 0.7, max_tokens: options.maxTokens }),
+        body: JSON.stringify({ model: MARKETING_AI_MODEL, messages: options.messages, temperature: options.temperature ?? 0.7, response_format: options.json ? {type:'json_object'} : undefined, max_tokens: options.maxTokens }),
       })
       if (!response.ok) {
         const failure = await marketingAiError(response)

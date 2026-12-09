@@ -43,9 +43,9 @@ const countyResources = [
   {
     county: "San Diego County",
     links: [
-      { label: "Recorder's Office", href: "https://arcc.sdcounty.ca.gov/Pages/default.aspx", icon: Building2 },
+      { label: "Recorder's Office", href: "https://www.sdarcc.gov/", icon: Building2 },
       { label: "Tax Assessor", href: "https://www.sdcounty.ca.gov/assessor/", icon: DollarSign },
-      { label: "Property Tax Lookup", href: "https://iwr.sdcounty.ca.gov/", icon: Search },
+      { label: "Property Tax Lookup", href: "https://www.sdttc.com/", icon: Search },
     ],
   },
   {
@@ -60,15 +60,15 @@ const countyResources = [
     county: "Riverside County",
     links: [
       { label: "Recorder's Office", href: "https://www.rivcoacr.org/", icon: Building2 },
-      { label: "Tax Assessor", href: "https://www.rivcoassessor.org/", icon: DollarSign },
-      { label: "Property Tax Lookup", href: "https://www.countyofriverside.us/taxes", icon: Search },
+      { label: "Tax Assessor", href: "https://www.rivcoacr.org/assessor-services", icon: DollarSign },
+      { label: "Property Tax Lookup", href: "https://www.rivcoacr.org/propertytaxbills", icon: Search },
     ],
   },
   {
     county: "Fresno County",
     links: [
-      { label: "Recorder's Office", href: "https://www.co.fresno.ca.us/departments/county-clerk-registrar-of-voters/recorder-s-office", icon: Building2 },
-      { label: "Tax Assessor", href: "https://www.fresnocountyca.gov/Departments/Assessor-Recorder", icon: DollarSign },
+      { label: "Recorder's Office", href: "https://www.fresnocountyca.gov/Departments/Recorder", icon: Building2 },
+      { label: "Tax Assessor", href: "https://www.fresnocountyca.gov/Departments/Assessor", icon: DollarSign },
       { label: "Property Tax Lookup", href: "https://www.fresnocountyca.gov/Departments/Auditor-Controller-Treasurer-Tax-Collector", icon: Search },
     ],
   },

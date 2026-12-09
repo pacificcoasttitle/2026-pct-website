@@ -189,7 +189,7 @@ export default function Top10TitleProblemsPage() {
         <h2 className="text-xl font-bold text-secondary mb-3">Want a Printable Version?</h2>
         <p className="text-gray-600 mb-6">
           Browse our informational flyers for printable one-page guides you can share with clients,
-          including Identifying Red Flags and many other title topics.
+          including easements, deeds, and title insurance.
         </p>
         <Link
           href="/resources/flyers"

@@ -90,7 +90,7 @@ export default function LenderSolutionsPage() {
                 Become a Partner
               </Link>
               <a
-                href="https://www.pct.com/lender-portal"
+                href="https://documents.pct.com/calculator/index.php?welcome/signup"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-white border-2 border-primary text-primary px-8 py-4 rounded-xl font-semibold hover:bg-primary/5 transition-colors text-center"
@@ -176,7 +176,7 @@ export default function LenderSolutionsPage() {
                 </li>
               </ul>
               <a
-                href="https://www.pct.com/lender-portal"
+                href="https://documents.pct.com/calculator/index.php?welcome/signup"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary/90 transition-colors"

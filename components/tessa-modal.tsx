@@ -46,18 +46,13 @@ export function TessaModal({ isOpen, onClose, initialQuery, initialMode, initial
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: [
-            {
-              role: "system",
-              content:
-                "You are TESSA™, an expert Title & Escrow assistant for Pacific Coast Title Company. Provide helpful, professional answers about title insurance, escrow processes, and real estate transactions.",
-            },
             { role: "user", content: query },
           ],
         }),
       })
 
       const data = await response.json()
-      const tessaMessage: Message = { role: "tessa", content: data.reply }
+      const tessaMessage: Message = { role: "tessa", content: data.reply || data.error || "TESSA could not complete your request." }
       setMessages((prev) => [...prev, tessaMessage])
     } catch (error) {
       console.error("[v0] Error calling TESSA API:", error)
@@ -126,11 +121,6 @@ export function TessaModal({ isOpen, onClose, initialQuery, initialMode, initial
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: [
-            {
-              role: "system",
-              content:
-                "You are TESSA™, an expert Title & Escrow assistant for Pacific Coast Title Company. Provide helpful, professional answers about title insurance, escrow processes, and real estate transactions.",
-            },
             ...conversationHistory,
             { role: "user", content: input },
           ],
@@ -138,7 +128,7 @@ export function TessaModal({ isOpen, onClose, initialQuery, initialMode, initial
       })
 
       const data = await response.json()
-      const tessaMessage: Message = { role: "tessa", content: data.reply }
+      const tessaMessage: Message = { role: "tessa", content: data.reply || data.error || "TESSA could not complete your request." }
       setMessages((prev) => [...prev, tessaMessage])
     } catch (error) {
       console.error("[v0] Error sending message:", error)
@@ -161,8 +151,8 @@ export function TessaModal({ isOpen, onClose, initialQuery, initialMode, initial
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-secondary">TESSA™ Enhanced (Beta)</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+          <h2 className="text-2xl font-bold text-secondary">Ask TESSA™</h2>
+          <button aria-label="Close TESSA" onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -211,6 +201,7 @@ export function TessaModal({ isOpen, onClose, initialQuery, initialMode, initial
               disabled={isTyping}
             />
             <Button
+              aria-label="Send follow-up question"
               onClick={handleSendMessage}
               disabled={!input.trim() || isTyping}
               className="bg-primary hover:bg-primary/90 text-white px-6 py-3"

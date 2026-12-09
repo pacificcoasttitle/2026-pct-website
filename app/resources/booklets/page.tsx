@@ -41,7 +41,6 @@ export default function BookletsPage() {
 
                   <div className="space-y-2">
                     {booklet.downloads.map((download, index) => (
-                      download.href ? (
                         <a
                           key={index}
                           href={download.href}
@@ -54,20 +53,6 @@ export default function BookletsPage() {
                           </span>
                           <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-primary" />
                         </a>
-                      ) : (
-                        <a
-                          key={index}
-                          href={`https://documents.pct.com/assets/downloads/booklets/${download.file}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between py-2 px-4 bg-gray-50 rounded-lg hover:bg-primary/5 transition-colors group"
-                        >
-                          <span className="text-gray-700 group-hover:text-primary text-sm font-medium">
-                            {download.label}
-                          </span>
-                          <Download className="w-4 h-4 text-gray-400 group-hover:text-primary" />
-                        </a>
-                      )
                     ))}
                   </div>
                 </div>

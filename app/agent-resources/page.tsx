@@ -26,15 +26,15 @@ const pinnedTools = [
     icon: Calculator,
     title: "Rate Calculator",
     description: "Get instant title & escrow quotes",
-    href: "https://www.pct.com/calculators/rate-calculator",
-    external: true,
+    href: "/#tools",
+    external: false,
   },
   {
     icon: Calculator,
     title: "Prop 19 Calculator",
     description: "Calculate property tax savings",
-    href: "https://www.pct.com/calculators/prop-19-calculator",
-    external: true,
+    href: "/resources/prop-19-calculator",
+    external: false,
   },
   {
     icon: FileText,
@@ -47,15 +47,15 @@ const pinnedTools = [
     icon: Wrench,
     title: "PCT Toolbox",
     description: "Comprehensive agent toolkit",
-    href: "https://www.pct.com/pct-title-toolbox",
+    href: "https://www.pcttitletoolbox.com/",
     external: true,
   },
   {
     icon: BookOpen,
     title: "Rate Book",
     description: "Complete rate information",
-    href: "https://www.pct.com/rate-book",
-    external: true,
+    href: "/resources/rate-book",
+    external: false,
   },
 ]
 
@@ -65,9 +65,9 @@ const categories = [
     title: "Calculators",
     description: "Estimate costs and savings instantly",
     items: [
-      { title: "Rate Calculator", href: "https://www.pct.com/calculators/rate-calculator", external: true },
-      { title: "Prop 19 Calculator", href: "https://www.pct.com/calculators/prop-19-calculator", external: true },
-      { title: "Lender Rate Portal", href: "https://www.pct.com/lender-portal", external: true },
+      { title: "Rate Calculator", href: "/#tools", external: false },
+      { title: "Prop 19 Calculator", href: "/resources/prop-19-calculator", external: false },
+      { title: "Lender Rate Portal", href: "https://documents.pct.com/calculator/index.php?welcome/signup", external: true },
     ],
   },
   {
@@ -85,10 +85,10 @@ const categories = [
     title: "Digital Tools",
     description: "Online tools and portals",
     items: [
-      { title: "PCT Title Toolbox", href: "https://www.pct.com/pct-title-toolbox", external: true },
-      { title: "TitlePro 247", href: "https://www.titlepro247.com", external: true },
-      { title: "Pacific Coast Agent Portal", href: "https://portal.pct.com", external: true },
-      { title: "Instant Profile", href: "https://www.pct.com/instant-profile", external: true },
+      { title: "PCT Title Toolbox", href: "https://www.pcttitletoolbox.com/", external: true },
+      { title: "TitlePro 247", href: "https://www.pct247.com/", external: true },
+      { title: "Pacific Coast Agent Portal", href: "https://www.pacificcoastagent.com/", external: true },
+      { title: "Property Profile Tutorial", href: "/resources/training#property-profiles", external: false },
     ],
   },
   {
@@ -96,10 +96,10 @@ const categories = [
     title: "Fees & Taxes Reference",
     description: "Recording fees, transfer taxes, and more",
     items: [
-      { title: "Recording Fees by County", href: "https://www.pct.com/recording-fees", external: true },
-      { title: "City Transfer Tax", href: "https://www.pct.com/city-transfer-tax", external: true },
-      { title: "Supplemental Taxes Info", href: "https://www.pct.com/supplemental-taxes", external: true },
-      { title: "Rate Book", href: "https://www.pct.com/rate-book", external: true },
+      { title: "Recording Fees by County", href: "/resources/recording-fees", external: false },
+      { title: "City Transfer Tax", href: "/resources/transfer-tax", external: false },
+      { title: "Supplemental Taxes Info", href: "/resources/supplemental-taxes", external: false },
+      { title: "Rate Book", href: "/resources/rate-book", external: false },
     ],
   },
   {
@@ -107,11 +107,11 @@ const categories = [
     title: "Education & Training",
     description: "Learn about title and escrow",
     items: [
-      { title: "Training Videos", href: "https://www.pct.com/videos", external: true },
+      { title: "Training Videos", href: "/resources/training", external: false },
       { title: "What is Title Insurance", href: "/title-services/what-is-title-insurance", external: false },
       { title: "What is Escrow", href: "/title-services/what-is-escrow", external: false },
       { title: "Life of a Title Search", href: "/title-services/life-of-title-search", external: false },
-      { title: "Common Title Terms", href: "https://www.pct.com/glossary", external: true },
+      { title: "Common Title Terms", href: "/resources/glossary", external: false },
     ],
   },
   {
@@ -119,8 +119,8 @@ const categories = [
     title: "Important Calendars",
     description: "Key dates and holidays",
     items: [
-      { title: "2026 Recorders Holiday Calendar", href: "https://www.pct.com/recorders-calendar", external: true },
-      { title: "2026 Rescission Calendar", href: "https://www.pct.com/rescission-calendar", external: true },
+      { title: "2026 Recorders Holiday Calendar", href: "/notices/recorders-calendar", external: false },
+      { title: "2026 Rescission Calendar", href: "/notices/rescission-calendar", external: false },
     ],
   },
 ]

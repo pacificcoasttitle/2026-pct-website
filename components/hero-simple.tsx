@@ -33,12 +33,11 @@ export function HeroSimple() {
   }
 
   // ── Handlers ──────────────────────────────────────────────
-  const handleAskSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!question.trim()) return
+  const askQuestion = async (text: string) => {
+    if (!text.trim()) return
     const ok = await requireAuth()
     if (!ok) return
-    setTessaQuery(question)
+    setTessaQuery(text.trim())
     setIsTessaOpen(true)
   }
 
@@ -125,13 +124,14 @@ export function HeroSimple() {
 
             {/* ── Ask mode ── */}
             {mode === 'ask' && (
-              <form onSubmit={handleAskSubmit}>
+              <form onSubmit={e => { e.preventDefault(); void askQuestion(question) }}>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white rounded-lg p-2 shadow-2xl">
                   <input
                     type="text"
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
-                    placeholder="Have a question about your transaction?"
+                    aria-label="Your title or escrow question"
+                    placeholder="Ask a question about title or escrow"
                     className="flex-1 px-4 py-4 text-base text-gray-700 placeholder-gray-400 focus:outline-none bg-transparent"
                   />
                   <button
@@ -139,8 +139,16 @@ export function HeroSimple() {
                     className="bg-primary hover:bg-primary/90 text-white font-semibold px-8 py-4 rounded-md transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
                   >
                     <Sparkles className="w-4 h-4" />
-                    Get Answers
+                    Ask TESSA
                   </button>
+                </div>
+                <div className="mt-4 flex flex-wrap justify-center gap-2" aria-label="Example questions">
+                  {['What happens during escrow?', 'What does title insurance cover?', 'How do I read a prelim?'].map(sample => (
+                    <button key={sample} type="button" onClick={() => askQuestion(sample)}
+                      className="rounded-full border border-white/50 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 focus-visible:outline-white">
+                      {sample}
+                    </button>
+                  ))}
                 </div>
               </form>
             )}
@@ -241,12 +249,12 @@ export function HeroSimple() {
       </section>
 
       {/* TESSA Chat Modal */}
-      <TessaModal
+      {isTessaOpen && <TessaModal
         isOpen={isTessaOpen}
         onClose={() => setIsTessaOpen(false)}
         initialQuery={tessaQuery}
         initialMode="question"
-      />
+      />}
 
       {/* TESSA Prelim Analysis Modal */}
       <TessaPrelimModal

@@ -205,7 +205,7 @@ export default function SupplementalTaxesPage() {
                   </div>
                 </a>
                 <a
-                  href="https://www.ocgov.com/residents/property-taxes/supplemental-tax-calculator"
+                  href="https://www.ocassessor.gov/real-property-assessments/notice-supplemental-assessment"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-white border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md transition-all group"
@@ -213,13 +213,13 @@ export default function SupplementalTaxesPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="font-semibold text-gray-900 group-hover:text-primary">Orange County</h3>
-                      <p className="text-sm text-gray-500">Assessor Calculator</p>
+                      <p className="text-sm text-gray-500">Supplemental assessment information</p>
                     </div>
                     <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-primary" />
                   </div>
                 </a>
                 <a
-                  href="https://www.asrclkrec.com/Assessor/SupplementalTaxEstimator"
+                  href="https://www.rivcoacr.org/SupplementalTaxEstimator"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-white border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md transition-all group"

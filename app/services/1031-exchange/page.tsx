@@ -67,11 +67,11 @@ const faqs = [
 ]
 
 const resources = [
-  { title: "Sale vs. Exchange Comparison", href: "https://pct.com/assets/downloads/1031/sale-vs-exchange-comparison.pdf" },
-  { title: "Exchange Basics Guide", href: "https://pct.com/assets/downloads/1031/exchange-basics-guide.pdf" },
-  { title: "1031 Calculations Worksheet", href: "https://pct.com/assets/downloads/1031/1031-calculations-worksheet.pdf" },
-  { title: "1031 Exchange Process Overview", href: "https://pct.com/assets/downloads/1031/1031-exchange-process-overview.pdf" },
-  { title: "1031 FAQs", href: "https://pct.com/assets/downloads/1031/1031-faqs.pdf" },
+  { title: "Sale vs. Exchange Comparison", href: "https://documents.pct.com/1031-exchange/1031-sv.pdf" },
+  { title: "Exchange Basics Guide", href: "https://documents.pct.com/1031-exchange/1031-eb.pdf" },
+  { title: "1031 Calculations Worksheet", href: "https://documents.pct.com/1031-exchange/1031-calc.pdf" },
+  { title: "1031 Exchange Process Overview", href: "https://documents.pct.com/1031-exchange/1031-ep.pdf" },
+  { title: "1031 FAQs", href: "https://documents.pct.com/1031-exchange/1031-fq.pdf" },
 ]
 
 export default function Exchange1031Page() {
