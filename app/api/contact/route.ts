@@ -46,9 +46,7 @@ Submitted via pct.com contact form`
 
   const sg = getSg()
   if (!sg) {
-    // Dev fallback — log to console
-    console.log("[Contact] SendGrid not configured. Message:\n", text)
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ error: "Email service unavailable. Please call (866) 724-1050." }, { status: 503 })
   }
 
   try {

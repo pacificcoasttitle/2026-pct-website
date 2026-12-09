@@ -225,7 +225,7 @@ export function FarmRequestForm({ repSlug, repName, repEmail }: Props) {
             { value: 'csv', label: 'CSV' },
             { value: 'mailing_labels', label: 'Mailing Labels' },
           ].map((fmt) => (
-            <label key={fmt} className="flex items-center gap-2 cursor-pointer">
+            <label key={fmt.value} className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.output_formats.includes(fmt.value)}

@@ -1,9 +1,7 @@
 import Navigation from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { ContactPageForm } from "@/components/ContactPageForm"
 import { Mail, Phone, MapPin, Clock, Building2, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
@@ -206,79 +204,7 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <form className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="firstName" className="block text-sm font-semibold text-secondary mb-2">
-                    First Name *
-                  </label>
-                  <Input id="firstName" type="text" placeholder="John" required className="h-12" />
-                </div>
-                <div>
-                  <label htmlFor="lastName" className="block text-sm font-semibold text-secondary mb-2">
-                    Last Name *
-                  </label>
-                  <Input id="lastName" type="text" placeholder="Smith" required className="h-12" />
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="email" className="block text-sm font-semibold text-secondary mb-2">
-                    Email *
-                  </label>
-                  <Input id="email" type="email" placeholder="john@example.com" required className="h-12" />
-                </div>
-                <div>
-                  <label htmlFor="phone" className="block text-sm font-semibold text-secondary mb-2">
-                    Phone
-                  </label>
-                  <Input id="phone" type="tel" placeholder="(555) 555-5555" className="h-12" />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="inquiryType" className="block text-sm font-semibold text-secondary mb-2">
-                  What can we help you with? *
-                </label>
-                <select 
-                  id="inquiryType" 
-                  required
-                  className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                >
-                  <option value="">Select an option...</option>
-                  <option value="open-escrow">Open an Escrow</option>
-                  <option value="rate-quote">Get a Rate Quote</option>
-                  <option value="existing-transaction">Question About Existing Transaction</option>
-                  <option value="general">General Question</option>
-                  <option value="agent-partner">Become an Agent Partner</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-semibold text-secondary mb-2">
-                  Message *
-                </label>
-                <Textarea 
-                  id="message" 
-                  placeholder="Tell us about your needs or questions..." 
-                  rows={5} 
-                  required 
-                  className="resize-none"
-                />
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button type="submit" size="lg" className="bg-primary hover:bg-primary/90">
-                  Send Message
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-                <p className="text-sm text-gray-500 self-center">
-                  We typically respond within 1 business day
-                </p>
-              </div>
-            </form>
+            <ContactPageForm />
           </div>
         </div>
       </section>
