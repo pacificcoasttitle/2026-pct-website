@@ -1,11 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import Navigation from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { TessaPrelimUploader } from '@/components/tessa/TessaPrelimUploader'
 import { TessaPrelimResults } from '@/components/tessa/TessaPrelimResults'
-import { TessaAgentToggle } from '@/components/tessa/TessaAgentToggle'
 import { usePrelimAnalysis } from '@/hooks/usePrelimAnalysis'
 
 // ─── Progress bar ─────────────────────────────────────────────
@@ -44,7 +42,8 @@ export default function TessaPrelimReviewPage() {
     status,
     progress,
     progressLabel,
-    sections,
+    extracted,
+    summary,
     facts,
     cheatSheetItems,
     error,
@@ -53,9 +52,7 @@ export default function TessaPrelimReviewPage() {
     reset,
   } = usePrelimAnalysis()
 
-  const [agentMode, setAgentMode] = useState(false)
-
-  const isProcessing = status === 'extracting' || status === 'analyzing' || status === 'validating'
+  const isProcessing = !['idle', 'complete', 'error'].includes(status)
   const isComplete   = status === 'complete'
   const hasError     = status === 'error'
 
@@ -94,7 +91,7 @@ export default function TessaPrelimReviewPage() {
             <div className="flex flex-wrap gap-2 mb-2">
               {[
                 '🔒 PDF never leaves your browser',
-                '⚡ Guardrails prevent hallucination',
+                '⚡ Checks extracted findings',
                 '🏡 Closing-first analysis',
                 '📋 7-section structured report',
               ].map((badge) => (
@@ -138,6 +135,8 @@ export default function TessaPrelimReviewPage() {
               <h2 className="text-xl font-bold text-gray-900 mb-1">
                 {status === 'extracting' && 'Reading your prelim…'}
                 {status === 'analyzing'  && 'TESSA™ is analyzing…'}
+                {status === 'computing_facts' && 'Reading property details…'}
+                {status === 'summarizing' && 'Preparing your summary…'}
                 {status === 'validating' && 'Running guardrails…'}
               </h2>
               <p className="text-gray-500 text-sm">
@@ -172,26 +171,23 @@ export default function TessaPrelimReviewPage() {
         )}
 
         {/* Complete: show results */}
-        {isComplete && sections && (
+        {isComplete && extracted && (
           <div className="space-y-6">
             {/* Controls row */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-gray-100">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">Analysis Complete</h2>
                 <p className="text-sm text-gray-500">
-                  {sections.length} sections &nbsp;·&nbsp;{' '}
                   {facts?.requirements?.length ?? 0} requirements found
                 </p>
               </div>
-              <TessaAgentToggle
-                agentMode={agentMode}
-                onChange={setAgentMode}
-              />
+
             </div>
 
             {/* Results */}
             <TessaPrelimResults
-              sections={sections}
+              extracted={extracted}
+              summary={summary}
               facts={facts}
               cheatSheetItems={cheatSheetItems}
               fileName={fileName ?? 'Prelim Report'}
@@ -209,7 +205,7 @@ export default function TessaPrelimReviewPage() {
               <strong className="text-gray-700">Privacy:</strong> Your PDF is processed entirely in
               your browser. The text content is sent to TESSA™&apos;s AI analysis service, but the
               original file is never uploaded or stored.{' '}
-              <a href="/about/how-we-protect-you" className="text-[#f26b2b] hover:underline">
+              <a href="/about/protecting-you" className="text-[#f26b2b] hover:underline">
                 Learn how we protect you.
               </a>
             </p>
